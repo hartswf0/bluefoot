@@ -28,6 +28,12 @@ Blue Foot is a spartan, surgical analysis system for glamping and High Country S
   - Method notes: how to read, caveats
   - Export strip: Print/PDF, download
 
+## Smokies field report
+
+[Where the River Turns](https://hartswf0.github.io/bluefoot/smokies/) covers the proposed Maryville to Townsend greenway. Watch the 24-second film, ride the 780 m Walland Gap model, select a review stop or download the GIS and studio packages. [Technical notes and offline assembly](smokies/README.md).
+
+This report links to the separate Volholla lodging concept. Treat the Boone, Watauga and Butler market analysis below as a distinct study.
+
 ## Repository Layout
 
 - `index.html` — Consolidated Blue Foot report that merges comps + structure CBA/SWOT into one mobile‑first brief with top quick nav, hamburger menu, natural image zoom, and full provenance.

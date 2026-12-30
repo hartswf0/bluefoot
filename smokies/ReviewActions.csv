@@ -1,0 +1,15 @@
+ID,Grid_m,Name,Request,Check,Owner,Status
+H01,48,Harper approach,Locate the existing path end,"Record surface type, curb transitions and a fixed landmark. Compare the approach with TH09, which sits off the mapped axis.",,Open
+C02,1159,Brown Creek,Resolve the Brown Creek alignment,Record both sides of the creek and the nearest public crossing. Compare the TPO proposal with Maryville project 13-833 before selecting a tie-in.,,Open
+J03,1964,Parkway junction,Check the parkway approach,"Identify what crosses the eye-level view. Record driveway edges, drainage and any obstruction to the view toward the parkway.",,Open
+U04,3494,Maryville crossings,Document the IX16 crossing,"Locate curb returns, ramps, signal equipment and drainage. Record which approach each photograph covers and whether the mapped point still fits.",,Open
+H05,7648,Helton Road,Check the IX14 approach,"Record the pavement edge, ditch breaks and entrances. Compare left and right elevation changes across the proposed strip.",,Open
+S06,10240,Heritage area,Check the crest at two distances,The 50 m ray intersects the terrain. Record the crest and the ground beyond it. Repeat the view at both 1.15 m and 1.65 m eye height.,,Open
+P07,12920,Peery Mill,Trace the river-side break in slope,Record the top and bottom of the bank and any visible erosion. Locate the right-hand rise relative to the proposed centerline.,,Open
+W08,15988,Walland,Locate the Walland junction,"Check the relationship to IX01 and record where current entrances, signs or barriers differ from the proposal.",,Open
+F09,17356,Parkway switchbacks,Keep the return legs separate,Assign each photo to its own station and bearing. Document the slope break between legs. A short straight chord here can cross another leg.,,Open
+L10,18032,Lane transition,Locate the crest and verify the dip,"The 30 m ray crosses modeled ground. Check the ridge around 17.5 m along the chord and record any ditch, crossing or changed earthwork.",,Open
+G11,19868,Walland Gap,"Separate bank, path and pavement",Record the bank break and pavement edge independently. Check the right-hand rise and whether the BR09 approach remains identifiable.,,Open
+B12,21703,River bend,Check both sides of the river bend,"Record the river-side drop and the opposite rise. Capture each break in slope and any visible wall, drain outlet or exposed rock.",,Open
+W13,22959,Walnut Loop,Resolve the outside edge,The 50 m ray nearly touches modeled terrain. Check the left-hand fall and the actual pavement and bank edges independently.,,Open
+T14,23861,Townsend tie-in,Verify the Townsend connection,"Record the existing path end, surface and grade break near TH10. Check the final turn and identify the fixed feature used for the tie-in.",,Open

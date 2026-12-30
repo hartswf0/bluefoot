@@ -130,6 +130,15 @@
       .card,.kpi{break-inside:avoid}
       figure{break-inside:avoid}
     }
+    .header .mark{flex-shrink:0}
+    .smokies-link{display:flex;align-items:center;gap:14px;text-decoration:none;color:#fff;background:#1d3b68;overflow:hidden;border-radius:10px;margin:4px auto 0;box-shadow:var(--shadow)}
+    .smokies-link img{width:150px;height:78px;object-fit:cover}
+    .smokies-link strong{font-size:17px}
+    .smokies-link small{display:block;color:#f7f3ec;line-height:1.4}
+    .smokies-link span:last-child{font-weight:700;font-size:22px;margin-left:auto;padding-right:18px}
+    .smokies-link:hover strong{text-decoration:underline}
+    @media(max-width:650px){.smokies-link{gap:10px}.smokies-link img{width:22%;height:92px}.smokies-link strong{font-size:15px}.smokies-link small{font-size:12px}.smokies-link span:last-child{padding-right:9px}.menu{max-height:65vh;overflow:auto}}
+    @media print{.smokies-anchor{display:none}}
   </style>
 </head>
 <body>
@@ -158,6 +167,7 @@
       <div class="menu" id="menu" aria-hidden="true">
         <div class="row" style="flex-direction:column;align-items:flex-start">
           <strong class="muted" style="margin-bottom:6px">Other reports:</strong>
+          <a href="./smokies/"><strong>Smokies · Where the River Turns</strong><div class="muted" style="font-size:.85rem">Maryville to Townsend greenway study, 3D ride and field files.</div></a>
           <a href="ai_studio_code - 2025-09-26T094607.661.html" target="_blank" rel="noopener">
             <div><strong>Glamping Comps Analysis</strong> — report 661</div>
             <div class="muted" style="font-size:.85rem;max-width:70ch">Interactive comps table with filters/sorts, ADR/BFB KPIs, and auto-generated insights for 30 listings.</div>
@@ -181,6 +191,13 @@
     </div>
   </header>
 
+  <div class="wrap smokies-anchor" style="padding-bottom:0">
+    <a href="./smokies/" class="smokies-link">
+      <img src="./smokies/river.jpg" alt="" width="150" height="78">
+      <span><strong>Smokies · Where the River Turns</strong><small>Explore the proposed Maryville to Townsend greenway in 3D.</small></span>
+      <span aria-hidden="true">↗︎</span>
+    </a>
+  </div>
   <main class="wrap grid grid-2">
     <!-- Left: Body -->
     <div>

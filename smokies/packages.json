@@ -1,0 +1,33 @@
+{
+  "studio": {
+    "name": "River-Studio.zip",
+    "bytes": 89864326,
+    "sha256": "3138f9e3dba98a9677f066faa755c96cfc912bcfd6f0ff79054e10a0057dd39c",
+    "parts": [
+      "studio/River-Studio.zip.001",
+      "studio/River-Studio.zip.002",
+      "studio/River-Studio.zip.003",
+      "studio/River-Studio.zip.004",
+      "studio/River-Studio.zip.005",
+      "studio/River-Studio.zip.006",
+      "studio/River-Studio.zip.007",
+      "studio/River-Studio.zip.008",
+      "studio/River-Studio.zip.009",
+      "studio/River-Studio.zip.010",
+      "studio/River-Studio.zip.011",
+      "studio/River-Studio.zip.012"
+    ]
+  },
+  "gis": {
+    "name": "Smokies-GIS.zip",
+    "bytes": 32942280,
+    "sha256": "3a9dede9cbfba71c0f08f32744d0f90395211cd51526ddde92aa9e82b46c4d53",
+    "parts": [
+      "gis/Smokies-GIS.zip.001",
+      "gis/Smokies-GIS.zip.002",
+      "gis/Smokies-GIS.zip.003",
+      "gis/Smokies-GIS.zip.004",
+      "gis/Smokies-GIS.zip.005"
+    ]
+  }
+}

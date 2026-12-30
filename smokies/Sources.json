@@ -1,0 +1,23 @@
+{
+  "Existing Greenways": "https://services2.arcgis.com/Gypl21NmiWS1cM7h/arcgis/rest/services/RegionalBikeFacilities/FeatureServer/0",
+  "Proposed Greenway Spurs": "https://services2.arcgis.com/Gypl21NmiWS1cM7h/arcgis/rest/services/GreenwayTotheSmokies/FeatureServer/4",
+  "Proposed Maryville to Townsend Greenway": "https://services2.arcgis.com/Gypl21NmiWS1cM7h/arcgis/rest/services/GreenwayTotheSmokies/FeatureServer/7",
+  "Distance Marker": "https://services2.arcgis.com/Gypl21NmiWS1cM7h/arcgis/rest/services/GreenwayTotheSmokies/FeatureServer/6",
+  "Proposed Pedestrian Bridge": "https://services2.arcgis.com/Gypl21NmiWS1cM7h/arcgis/rest/services/GreenwayTotheSmokies/FeatureServer/3",
+  "Proposed Intersection Improvement": "https://services2.arcgis.com/Gypl21NmiWS1cM7h/arcgis/rest/services/GreenwayTotheSmokies/FeatureServer/2",
+  "Places of Interest": "https://services2.arcgis.com/Gypl21NmiWS1cM7h/arcgis/rest/services/GreenwayTotheSmokies/FeatureServer/1",
+  "Proposed Trailhead": "https://services2.arcgis.com/Gypl21NmiWS1cM7h/arcgis/rest/services/GreenwayTotheSmokies/FeatureServer/0",
+  "TDOT road segments": "https://services2.arcgis.com/nf3p7v7Zy4fTOh6M/arcgis/rest/services/Road_Geometrics/FeatureServer/0",
+  "Mobility2050": "https://services2.arcgis.com/Gypl21NmiWS1cM7h/arcgis/rest/services/KRTPO_Mobility2050_lines/FeatureServer/0",
+  "NAIP 2m export": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage",
+  "Plan list": "https://maps.knoxplanning.org/assets/mobility/projects/resources/Maryville.pdf",
+  "Study": "https://knoxblounttrail.org/wp-content/uploads/2017/05/MTT-greenway-plan-for-web.pdf",
+  "Master plan maps": "https://knoxblounttrail.org/wp-content/uploads/2017/05/master_plan_sec4.pdf",
+  "Project website": "https://knoxblounttrail.org/the-route",
+  "TPO WebMap": "https://www.arcgis.com/home/item.html?id=2b6f68d60fc74a68bffdd308da89df57",
+  "DEM 4": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/TN_BlountCo_2015/TIFF/USGS_one_meter_x23y397_TN_BlountCo_2015.tif",
+  "DEM 6": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/TN_BlountCo_2015/TIFF/USGS_one_meter_x24y396_TN_BlountCo_2015.tif",
+  "DEM 8": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/TN_BlountCo_2015/TIFF/USGS_one_meter_x24y397_TN_BlountCo_2015.tif",
+  "ROADS": "https://www2.census.gov/geo/tiger/TIGER2024/ROADS/tl_2024_47009_roads.zip",
+  "LINEARWATER": "https://www2.census.gov/geo/tiger/TIGER2024/LINEARWATER/tl_2024_47009_linearwater.zip"
+}

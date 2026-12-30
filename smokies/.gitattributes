@@ -1,0 +1,5 @@
+*.zip.* binary
+*.pdf binary
+*.mp4 binary
+data/*.js -diff linguist-generated
+*.csv -text

@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#112721">
+<title>The Narrow Reach · Blue Foot</title><link rel="stylesheet" href="ride/style.css">
+<script>const GAP=true;let D;const dataLoad=fetch('ride/'+(GAP?'gap':'ground')+'.json').then(r=>r.json()).then(a=>D=a);window.onerror=function(m){document.getElementById('status').textContent='Unable to start 3D. Try a browser with WebGL 2. '+String(m).slice(0,80)}</script>
+<script defer src="corridor.js"></script><script defer src="ride/three.js"></script><script defer src="ride/variant.js"></script><script defer src="ride/init.js"></script><script defer src="ride/population.js"></script><script defer src="ride/foliage.js"></script><script defer src="ride/forest.js"></script><script defer src="ride/bike.js"></script><script defer src="ride/chair.js"></script><script defer src="ride/dogwalk.js"></script><script defer src="ride/stroller.js"></script><script defer src="ride/trail.js"></script><script defer src="ride/water.js"></script><script defer src="ride/road.js"></script><script defer src="ride/cantilever.js"></script><script defer src="ride/review.js"></script><script defer src="ride/app.js"></script></head>
+<body><canvas id="stage" aria-label="Greenway ride. Drag to look around. Tap to hide controls."></canvas>
+<header><div class="brand"><a href="./">BLUE FOOT &nbsp; / &nbsp; SMOKIES</a><div>The Narrow Reach</div></div>
+<nav><a href="ride.html?station=19758" id="cross">Whole route ↗︎</a><button id="info" aria-label="About the model">i</button></nav></header>
+<div id="cue"></div>
+<footer>
+<div id="filmTitle"></div>
+<div class="line"><label class="places"><select id="place" aria-label="Go to a location"></select></label><span id="badge"></span></div>
+<div class="line"><span id="miles">0 mi</span><input aria-label="Position on the route" type="range" id="progress" step=".1"><span id="end"></span></div>
+<div class="row">
+<button class="go" id="go">Ride</button>
+<button id="speed" aria-label="Playback speed">1×</button>
+<select id="camera" aria-label="Camera"><option value="chase">Follow</option><option value="eyes">Rider</option><option value="sky">Above</option><option value="front">Look back</option></select>
+<button id="extra">Find</button><button id="sound" aria-label="Sound off"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9h4l6-5v16l-6-5H3z"/><path id="waves" d="m16 9 6 6m-6 0 6-6"/></svg></button></div>
+<div class="line small"><span id="track"></span><span id="stats"></span></div></footer>
+<dialog id="panel"><button id="close">Close</button><div id="content"></div></dialog>
+<div id="loader"><div><small>BLUE FOOT &nbsp; / &nbsp; PROPOSED GREENWAY</small><h1>The Narrow Reach</h1><p id="status">Preparing the terrain…</p><a href="./">Return to the route study</a></div></div>
+</body></html>

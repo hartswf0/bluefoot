@@ -29,7 +29,7 @@ function select(i){
  $('marks').append(marks[sel]);
  $('terrain').href='terrain.html?station='+s.station;
  $('atlas').href='atlas.html?mile='+mi.toFixed(5);
- $('ride').hidden=s.station<19320||s.station>20100;
+ $('ride').hidden=false;
  $('ride').href='ride.html?station='+s.station+'&view=eyes';
  $('pin').setAttribute('d','M'+(900*frac)+',0v130');
  $('pick').setAttribute('cx',900*frac);$('pick').setAttribute('cy',proY(s.elev));

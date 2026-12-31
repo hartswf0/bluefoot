@@ -3,7 +3,7 @@ let pop,me,running=false,speed=1,view='chase',film=false,angle=0,tilt=0,dirty=tr
 const first=GAP?19320:0,last=GAP?20100:23893.902,units=14.84065/23893.902
 let locks=new Map(),pool=[],lastStation=0,clock=0,rem=0
 const labels={bike:'Cyclist',chair:'Wheelchair',stroller:'Stroller',dog:'Dog walk'}
-const sections=GAP?[[19320,'Walland Gap'],[19435,'US 321'],[19606,'The crossing'],[19757.26,'Flood reference'],[19815.88,'BR09'],[19868,'The bank'],[19977,'River access'],[20038,'BR10']]:[[0,'Maryville'],...routeData.stops.map(s=>[s.station,s.name]),[19606,'Little River deck'],[19757.26,'Flood reference']].sort((a,b)=>a[0]-b[0])
+const sections=GAP?[[19320,'Walland Gap'],[19435,'US 321'],[19606,'The crossing'],[19757.26,'Flood reference'],[19815.88,'BR09'],[19868,'The bank'],[19977,'River access'],[20038,'BR10']]:[[0,'Maryville'],...routeData.stops.map(s=>[s.station,s.name]),[9670,'Footprint overlap'],[18058,'Grade review'],[19606,'Little River deck'],[19840,'C.2 · West ramp'],[20008,'C.2 · Truss'],[20151,'C.2 · East ramp'],[20225,'C.2 · Tie-in'],[19757.26,'Flood reference']].sort((a,b)=>a[0]-b[0])
 const query=new URLSearchParams(location.search)
 const fmt=x=>(x*units).toFixed(2)+' mi'
 const station=x=>floor(Math.round(x)/1000)+'+'+String(Math.round(x)%1000).padStart(3,'0')
@@ -16,6 +16,7 @@ function reset(s){
   for(let a of pop.all.slice(0,7))a.s+=19655
   pop.order()
  }
+ if(!GAP)equip()
  pop.seek(s);rem=0;existing=stress=false
 }
 function makeActor(kind,i){
@@ -25,10 +26,10 @@ function makeActor(kind,i){
  return {kind,g,model,shade,count}
 }
 function displayActors(focus,now,hide){
- let seen=pop.all.filter(a=>abs(a.s-focus)<105&&a.s>=first&&a.s<=last&&!(hide&&a===me)&&!existing)
+ let seen=pop.all.filter(a=>abs(a.s-focus)<105&&a.s>=first&&a.s<=last&&!((hide||(!GAP&&traveler==="chair"))&&a===me)&&!existing)
  seen.sort((a,b)=>abs(a.s-focus)-abs(b.s-focus))
  seen=seen.slice(0,10)
- for(let [a,b] of locks)if(!seen.includes(a)){
+ for(let [a,b] of locks)if(!seen.includes(a)||a.kind!==b.kind){
   b.g.visible=false;for(let q of b.shade)q.visible=false
   locks.delete(a);pool.push(b)
  }
@@ -55,6 +56,7 @@ function displayActors(focus,now,hide){
 }
 function pointView(){
  const s=me.s,o=pop.offset(me),span=cam.aspect<1?1.22:1
+ if(!GAP&&traveler==="chair"){const seat=chairView(s);if(seat)return seat}
  let from=P(s-5.7*span,o*.71,1.63),to=P(s+5.8,o*.65,1.06),fov=53
  if(view==='eyes'){from=P(s,o,1.56);to=P(s+10,o*.64,1.16);fov=65}
  if(view==='sky'){from=P(s-18,10,28);to=P(s+7,0,0);fov=54}
@@ -70,9 +72,10 @@ function pointView(){
  return {s,from,to,fov}
 }
 function draw(){
+ if(!GAP&&mapDisplay()){hud({s:me.s});audioUpdate(me.s);return}
  const now=Math.round((pop.time+((running&&!window.studio)?rem:0))*100000)/100000,q=film?cut(now):pointView(),{s,from,to,fov}=q
  if(GAP)gapDraw(q,now)
- else streamLand(now,from)
+ else {streamLand(now,from);lightValley(s)}
  cam.position.copy(from);cam.fov=cam.aspect<1?min(86,fov*1.29):fov;cam.updateProjectionMatrix()
  cam.lookAt(to);cam.rotation.reorder('YXZ');cam.rotation.y+=angle;cam.rotation.x+=tilt;sky.position.copy(from)
  if(!lastShadow||from.distanceTo(lastShadow)>20){
@@ -94,6 +97,7 @@ function hud(q){
  $('badge').textContent=film?q.name:stress?(sectionIndex===1?'Raised deck':'Low approach'):existing?'Deck hidden':({pass:'Passing left',merge:'Returning right',yield:'Yielding'})[me.mode]||Math.round(me.v*2.23694)+' mph'
  $('track').textContent=station(s)+' · '+P(s).y.toFixed(1)+' m · CONCEPT'
  $('stats').textContent=GAP?(stress?'BFE · '+flood.bfe[sectionIndex].feet+' FT NAVD88':'Zone AE · study only'):me===pop.me&&s>=last?'Townsend · Arrived':pop.counts.passes+' passed · '+pop.counts.yields+' yields'
+ if(!GAP)alongRoute(s)
  $('filmTitle').textContent=q.title||''
 }
 function timeText(t){return floor(t/60)+':'+String(floor(t%60)).padStart(2,'0')}
@@ -174,6 +178,7 @@ function audioUpdate(s){
 function show(html){running=false;dirty=true;$('content').innerHTML=html;$('panel').showModal();$('panel').scrollTop=0}
 function find(){
  show('<h2>On the path</h2><p>Jump to a traveler or follow a cyclist just as they pass or slow down.</p>'+Object.keys(labels).map(k=>'<button data-kind="'+k+'">'+labels[k]+'</button>').join('')+'<button data-meet="pass">See a pass</button><button data-meet="yield">See a yield</button><h3>Your pace</h3><p>Choose a cruising speed. Your rider still slows for people and waits for a clear gap.</p>'+[4.3,6,7.6].map((s,i)=>'<button data-v="'+s+'" class="'+(me.speed===s?'on':'')+'">'+['Easy','Tour','Fast'][i]+'</button>').join('')+'<p><a href="gap.html">Watch the Walland Gap film ↗</a></p><p><a href="clear-span.html">Wheelchair ride on C.2 at 20+039 ↗</a></p><p><a href="20039.html?path=B&amp;ride=1">Ride the three BR10 crossings ↗</a></p>')
+ if(me.kind==='chair'){$('content').querySelector('h3').nextElementSibling.textContent='Assisted chair · 1.48 m/s cruise, up to 2.46 m/s passing. Choose a pass or yield to switch to a cyclist.'}
  for(let el of document.querySelectorAll('[data-kind]'))el.onclick=()=>{
   let a=pop.all.filter(a=>a!==me&&a.kind===el.dataset.kind&&a.s>20&&a.s<last-12)
    .sort((a,b)=>((a.s-me.s-25+last)%last)-((b.s-me.s-25+last)%last))[0]
@@ -190,11 +195,12 @@ function find(){
   }
   $('panel').close();dirty=true;rem=0
   if(!rider){cue('No encounter nearby. Try again.');return}
-  me=pop.me=rider;pop.counts={passes:0,yields:mode==='yield'?1:0}
+  me=pop.me=rider;if(!GAP){traveler='bike';equip()}
+  pop.counts={passes:0,yields:mode==='yield'?1:0}
   angle=tilt=0;view='chase';lastShadow=null;speed=1
   toggle();cue(mode==='pass'?'Clear ahead · passing left':'Slowing for traffic')
  }
- for(let el of document.querySelectorAll('[data-v]'))el.onclick=()=>{me.speed=+el.dataset.v;$('panel').close();if(!running)toggle()}
+ for(let el of document.querySelectorAll('[data-v]'))if(me.kind==='chair')el.hidden=true;else el.onclick=()=>{me.speed=+el.dataset.v;$('panel').close();if(!running)toggle()}
 }
 function controls(){
  const stage=$('stage')
@@ -205,10 +211,12 @@ function controls(){
  $('speed').onclick=()=>{speed=({1:2,2:4,4:8,8:16,16:32,32:1})[speed];dirty=true}
  $('camera').onchange=e=>{
   if(e.target.value==='film'){startFilm();return}
+  if(view==='map'&&speed>4)speed=1
   view=e.target.value;film=false;lastShadow=null;existing=stress=false;tilt=angle=0;dirty=true
   if(view==='river'&&(me.s<19620||me.s>19925))moveTo(19725)
  }
- if(!GAP)$('info').onclick=()=>show('<h2>The Shared Path</h2><p>Ride the 14.84-mile Maryville to Townsend proposal. Drag the view to look around. Tap the scene to hide controls or double-tap to face forward. The speed button accelerates the whole world up to 32×. Find lets you choose who to meet and how fast to ride.</p><p>The '+pop.all.length+' travelers follow simulated rules. The rider waits for oncoming traffic to clear, passes on the left and rejoins the right. The population is illustrative. Road crossings and grades are unresolved.</p><p>The path follows the regional proposal, smoothed for playback. USGS historical terrain is adapted at the route and extended outside the data. TDOT and Census linework locates the highway and waterways. Surroundings and structures are conceptual. No public access, accessibility, safety or construction feasibility is established.</p><a href="gap.html">Study the Walland Gap constraint ↗</a> · <a href="terrain.html?station='+me.s.toFixed(1)+'">Inspect the original ground ↗</a>')
+ if(!GAP)$('traveler').onclick=changeMode
+ if(!GAP)$('info').onclick=()=>show('<h2>The Shared Path</h2><p>Ride the 14.84-mile Maryville to Townsend proposal. Switch between bicycle and wheelchair at any point. The grade beside the location follows the seated line in one-metre station intervals. Only the 385 m C.2 study targets grades under 5%. The full ride assumes automatic propulsion and does not establish accessible passage. Drag the view to look around. Tap the scene to hide controls or double-tap to face forward. The speed button accelerates the whole world up to 32×. Leaving a fast map restores normal speed. Find lets you choose who to meet and how fast to ride.</p><p>The '+pop.all.length+' travelers follow simulated rules. The rider waits for oncoming traffic to clear, passes on the left and rejoins the right. The population is illustrative. Road crossings and grades are unresolved.</p><p>Orange outlines flag 12 structures close to the line. The route intersects a mapped building at 9+670. No detour or demolition is assumed. Choose Map in the camera menu. Tap the route or elevation profile to jump. Orange labels mark the overlap and a steep modeled descent near 18+058. It may reflect interpolation or survey differences. Confirm both in the field.</p><p>The regional proposal is smoothed for playback, with C.2 inserted from 19+840 to 20+225. USGS historical terrain is adapted at the route and extended outside the data. TDOT and Census linework locates the highway and waterways. Surroundings and structures are conceptual. No public access, accessibility, safety or construction feasibility is established.</p><p>USGS 3DEP, USDA NAIP, Mapzen terrain tiles, TDOT and Census. Adapted USA Structures footprints by ORNL and the FEMA Geospatial Response Office, CC BY 4.0. Roofs and facades are illustrative. <a href="https://github.com/hartswf0/bluefoot/blob/main/smokies/ride/production/buildings.md">Source and conflict register ↗</a></p><a href="gap.html">Study the Walland Gap constraint ↗</a> · <a href="terrain.html?station='+me.s.toFixed(1)+'">Inspect the original ground ↗</a>')
  $('extra').onclick=GAP?()=>review():find
  $('close').onclick=()=>$('panel').close()
  let look=null,dragged=false
@@ -224,12 +232,16 @@ async function main(){
  await Promise.all([dataLoad,window.leafatlas.decode(),get('variant').then(x=>variant=x)])
  adjustSize();makeSky()
  if(GAP)await setupGap()
- else {ground=await dem('dem');applyVariant(0,2);landscape()}
+ else {ground=await dem('dem');applyVariant(0,2);await Promise.all([linkSpan(),valleySky(),loadCover()]);landscape();await setupBuildings();startRoads();buildRoll();buildOverview()
+  if(query.get('mode')==='chair'){traveler='chair';view='eyes'}
+ }
  reset(cl(parseFloat(query.get('station'))||(GAP?19655:0),first,last))
- if(['front','sky','chase','eyes'].includes(query.get('view')))view=query.get('view')
+ if((!GAP?['map','front','sky','chase','eyes']:['front','sky','chase','eyes']).includes(query.get('view')))view=query.get('view')
  controls()
  if(GAP&&!query.has('station'))startFilm(true);if(GAP&&query.has('site')){compare("level");review()}
  draw();$('loader').hidden=true;window.ready=true
+ if(!GAP&&[1,2,4,8,16,32].includes(+query.get('speed')))speed=+query.get('speed')
+ if(!GAP&&query.has('play')&&!window.studio)toggle()
  if(!window.studio)requestAnimationFrame(tick)
 }
 main().catch(e=>{console.error(e.stack);$('status').textContent=e.message})

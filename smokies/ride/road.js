@@ -100,7 +100,7 @@ function addRoad(scene,road,config={}){
    let profile=[[.04,.34],[-.037,.38],[-.045,.435],[.04,.505],[-.043,.595],[-.044,.65],[.04,.70],[.071,.70]];
    const level=s=>clip(min(s-start,end-s)/3,0,1),rpos=(r,u,h)=>on(r,sign*(r.w+.23+u),.085+h*level(r.s));
    for(let j=0;start+j*2<end;j++){
-    let a=coord(start+j*2),b=coord(min(end,start+j*2+2)); if(a.q>.65)continue;
+    let a=coord(start+j*2),b=coord(min(end,start+j*2+2)); if(a.q>.65||config.regional&&sample(a.p.x,a.p.z).p<7)continue;
     for(let k=1;k<profile.length;k++){
       let l=profile[k-1],h=profile[k];
       iron.face(rpos(a,...l),rpos(a,...h),rpos(b,...h),rpos(b,...l),[0,0x8f9592,0xa0a5a0,0xb7bab0,0x82867f,0xa1a499,0xc4c3b6,0xe1dfcc][k])
@@ -304,6 +304,7 @@ function addRoad(scene,road,config={}){
    let count=0;
    for(let {car,axles,width,dir,speed,phase} of moving){
     let distance=phase+dir*speed*t,s=(distance%length+length)%length;
+    if(config.regional&&config.eye.distanceToSquared(coord(s).p)>245*245){car.visible=false;continue}
     if(s<3||s>length-3){car.visible=false;continue}
     car.visible=true;
     let native=(m)=>{let r=coord(m);return on(r,dir*(1.775+5.65*r.q),.092)};
@@ -312,6 +313,7 @@ function addRoad(scene,road,config={}){
     car.position.copy(a).lerp(b,axles[0]/(axles[0]-axles[1]));
     // Driver view reserves the camera's eastbound lane. A lens moving
     // independently of cruise speed would otherwise cross the same body.
+    if(config.regional&&sample(car.position.x,car.position.z).p<1.6){car.visible=false;continue}
     if(camera&&dir===1){car.visible=false;continue}
     car.quaternion.setFromRotationMatrix(turn.makeBasis(l,n,f));car.updateMatrix();
     rot.makeRotationX((dir*distance)/R);

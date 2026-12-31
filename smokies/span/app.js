@@ -55,7 +55,7 @@ function camera(q){
   focus=n;eye=z(n-11+6*u,14-4*u,q.level+2.85-1.04*u);target=z(n+max(0,21-t)*2,1,q.level+.42);lens=46
  }else if(t<32){
   let u=(t-25)/7
-  eye=z(20063-15*u,21+13*u,301+u*10);target=f(20042,1,-.76);lens=55
+  eye=z(20063-15*u,19+4*u,301+u*10);target=f(20042,1,-.76);lens=55
  }else if(t<42){
   closeup(20057,(t-32)/10)
  }else if(t<47){
@@ -76,14 +76,14 @@ function draw(){
  Object.assign(q,{cut:false,riding:!storm,time:storm?time:roll.t,offset:-8.2,wood:true,
    snagAt:snag&&storm?track.at(20057,1.6):null,mirror:storm&&!window.quick})
  const focus=camera(q),k=q.rain*(q.cut?.36:1)
- banks(q);crossing(q)
+ ridgeAt.value=focus; banks(q);crossing(q)
  const light=sky.material.uniforms
- light.edge.value.set(0xffe0aa).lerp(C(0x8f9a96),k);light.zen.value.set(0x396880).lerp(C(0x26383f),k)
- sun.color.set(0xffd69d).lerp(C(0xc6ddff),k);sun.intensity=3.15-2.43*k;ambient.intensity=1.64-.39*k
- scene.fog.color.copy(light.edge.value);scene.fog.density=.0057+k*.008
- const id=storm?'film'+focus+':'+q.ends.map(a=>floor(a.drop*8)+floor(a.ratio*4)).join(','):floor(focus/20)
+ light.edge.value.set(0xffe7c2).lerp(C(0x8f9a96),k);light.zen.value.set(0x35698d).lerp(C(0x26383f),k)
+ sun.color.set(0xffd69d).lerp(C(0xc6ddff),k);sun.intensity=3.85-3.06*k;ambient.intensity=1.38-.19*k
+ scene.fog.color.copy(light.edge.value);scene.fog.density=.0052+k*.007
+ const id=storm?'film'+focus+':'+q.ends.map(a=>floor(a.drop*8)+floor(a.ratio*4)).join(','):floor(focus/36)
  if(id!==shadowKey){
-  sun.target.position.copy(track.at(focus));sun.position.copy(sun.target.position).addScaledVector(sunvec,140)
+  sun.target.position.copy(track.at(storm?focus:cl((id+.5)*36,west,east)));sun.position.copy(sun.target.position).addScaledVector(sunvec,140)
   renderer.shadowMap.needsUpdate=true;shadowKey=id
  }
  water(q);renderer.render(scene,cam)
@@ -104,7 +104,7 @@ function display(q,focus){
   const note=q.broken?'First release '+sim.first.toFixed(2)+' s · Closed':time>=48?'Flooded earlier · Inspection required':q.flooded>0?round(q.flooded)+' m flooded · Closed':'Stage '+q.level.toFixed(2)+' m NAVD88'
   text('sub',note+' · '+(snag?'East jam test':'Log passes'))
   const loss=i=>losses[i]>=1?'lost':min(99,round(losses[i]*100))+'%'
-  text('position',time.toFixed(1)+' s  /  '+q.level.toFixed(2)+' m')
+  text('position',time.toFixed(2)+' s  /  '+q.level.toFixed(2)+' m')
   text('stat','Loss  W '+loss(losses[0]>losses[1]?0:1)+'  E '+loss(losses[2]>losses[3]?2:3))
   $('water').setAttribute('d','M0 34 '+sim.stages.map((h,i)=>i+','+min(34,yPlot(q.level+h)).toFixed(1)).join(' ')+' 385 34Z')
   const where=(q.broken&&floodView==='film'?failure.s:focus)-west
@@ -123,8 +123,10 @@ function display(q,focus){
   $('mark').setAttribute('d','M'+(s-west)+' 0v38')
   text('go',s===east?'Replay':!roll.auto?'Auto':running?'Pause':roll.m?'Resume':'Ride')
  }
+ const wideView=seatView==='follow'?'chase':seatView==='above'?'sky':'eyes'
+ $('whole').href='ride.html?mode=chair&view='+wideView+'&station='+roll.s.toFixed(2)
  $('scrub').value=pos
- $('scrub').setAttribute('aria-valuetext',storm?time.toFixed(1)+' seconds':round(roll.m)+' metres')
+ $('scrub').setAttribute('aria-valuetext',storm?time.toFixed(2)+' seconds':round(roll.m)+' metres')
 }
 function resetView(){angle=tilt=0;dirty=true}
 function mode(wet){
@@ -205,7 +207,7 @@ async function start(){
  let rows
  ;[D,rows,patch]=await Promise.all([read('ride/gap.json'),read('span/plan.json'),read('surge/br10.json'),window.leafatlas.decode()])
  D.local=patch;[near,patch]=await Promise.all([dem('near'),dem('local')])
- resize();makeSky();sunvec.set(.65,.56,-.52).normalize();cam.near=.04
+ resize();makeSky();await valleySky();sunvec.set(.46,.43,-.79).normalize();cam.near=.04
  track=makeTrack(rows);roll=new Roll(track)
  roll.seek(cl(Number(query.get('station'))||west,west,east))
  const hub=P(BR),dist=p=>Math.hypot(p[0]-hub.x,p[2]-hub.z)

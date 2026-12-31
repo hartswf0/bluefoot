@@ -59,7 +59,7 @@ function makeFlood(){
      vec3 sky=mix(vec3(.058,.086,.064),vec3(.67,.75,.77),smoothstep(-.08,.36,r.y+grad.x*.25));
      vec3 refl=mix(sky,texture2D(mirrorTex,uv).rgb,smoothstep(.005,.10,border)*mirrorOn);
      vec3 river=mix(vec3(.14,.165,.109),vec3(.013,.103,.114),smoothstep(.05,1.4,depth));
-     vec3 silt=mix(vec3(.196,.112,.055),vec3(.086,.066,.048),broad.a);
+     vec3 silt=mix(vec3(.291,.202,.126),vec3(.115,.092,.071),broad.a);
      vec3 shade=mix(river,silt,smoothstep(.06,.86,storm));
      vec3 rgb=mix(shade*(.6+line.b*.29+broad.g*.37),refl,fresnel);
      float flank=1.-smoothstep(0.,.72,depth);
@@ -68,8 +68,16 @@ function makeFlood(){
      float rim=length(branch-trunk.zw*reach);
      float contact=1.-smoothstep(.025,.52,rim+.11*(broad.r-.5));
      float disturbed=1.-smoothstep(.18,1.27,rim+.54*(line.r-.5));
-     float turbulence=storm*(.25+.38*flank)+flank*.09+wake*.46+disturbed*.32;
+     float turbulence=storm*(.25+.38*flank)+flank*.09+wake*.64+disturbed*.36;
      rgb*=1.-.53*contact;
+     // A diffuse occlusion band follows the BR10 truss when viewed in flood.
+     #ifdef C2_SECTION
+       vec2 seatDir=vec2(.9025,.4306);
+       vec2 rel=point.xz-vec2(340.57,126.28);
+       float under=(1.-smoothstep(1.5,3.9,abs(dot(rel,vec2(-seatDir.y,seatDir.x))))) *
+                   (1.-smoothstep(16.,21.,abs(dot(rel,seatDir))));
+       rgb*=1.-.42*under*smoothstep(290.,297.,point.y);
+     #endif
      float froth=.42*line.a+.26*fine.g+.23*broad.r+.19*grain.b;
      float foam=smoothstep(.99,1.125,froth+turbulence);
      rgb=mix(rgb,vec3(.87,.84,.74)*(.68+.32*fine.r),foam*.94*(1.-.69*contact));
@@ -80,6 +88,7 @@ function makeFlood(){
      gl_FragColor=vec4(rgb,1.);
      #include <colorspace_fragment>
    }`})
+ if(typeof valleySky==='function')wet.defines={C2_SECTION:1}
  const g=new T.BufferGeometry,lines=[],attrib=[],st=[]
  // Concentrate crest geometry at the impact site and ease off in the distance.
  function axis(lower,upper,focus){

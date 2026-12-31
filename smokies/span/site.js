@@ -91,7 +91,7 @@ function makeBanks(track){
    }
    return !ends.some(b=>{
     const p=track.centers[b-west],u=x-p.x,t=z-p.z
-    return abs(u*axis.x+t*axis.z)<(tall?36:10)&&abs(u*side.x+t*side.z)<(tall?47:11)
+    return abs(u*axis.x+t*axis.z)<(tall?28:10)&&abs(u*side.x+t*side.z)<(tall?32:11)
    })
   })
  }
@@ -112,8 +112,20 @@ function makeBanks(track){
  }
  grass.obj(vmat)
  const traffic=addRoad(scene,road,{signs:[{i:497,type:'curveR',dir:1},{i:544,type:'shield',dir:-1}]})
+ // Broken gold lines preserve the original bed elevation on cutaways.
+ // Keep these in world space so the erosion is legible from a moving eye.
+ const traces=new Batch()
+ for(const n of ends)for(const o of [2.05,-2.05]){
+  for(let j=-10;j<=10;j++){
+   const a=n+j*.54,b=a+.32
+   traces.rod(track.at(a,o).setY(bed(a,o)),track.at(b,o).setY(bed(b,o)),.045,.045,C(0xffce62),5,true)
+  }
+ }
+ const originalBed=traces.obj(new T.MeshBasicMaterial({vertexColors:true,depthWrite:false,depthTest:false}),false,false)
+ originalBed.renderOrder=50
  const prev=ends.map(()=>0)
  return q=>{
+  originalBed.visible=!!q.cut
   let changed=false
   zones.forEach((zone,i)=>{
    const loss=q.ends[i].loss

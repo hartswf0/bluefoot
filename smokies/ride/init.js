@@ -38,6 +38,11 @@ async function dem(name){
 let near,far,ground;const Y=(x,z)=>ground.get(x,z)
 function pathAt(d,offset=0,dy=0,arr=D.track){
  if(!GAP&&arr===D.track){
+  if(typeof linkedSpan!=='undefined'&&linkedSpan&&d>west-2&&d<east+1){
+   if(d<west)return pathAt(west-2,offset,dy).lerp(linkedSpan.at(west,offset,dy),(d-west+2)/2)
+   if(d>east)return linkedSpan.at(east,offset,dy).lerp(pathAt(east+1,offset,dy),d-east)
+   return linkedSpan.at(d,offset,dy)
+  }
   let n=d>23892?11946+(d-23892)/1.902:d/2,j=cl(floor(n),0,arr.length-2),f=n-j
   let a=arr[j],b=arr[j+1],l=arr[max(0,j-1)],r=arr[min(j+2,arr.length-1)],ang=atan2(r[0]-l[0],r[2]-l[2])
   return V(mix(a[0],b[0],f)+offset*cos(ang),dy+mix(a[1],b[1],f),mix(a[2],b[2],f)-offset*sin(ang))

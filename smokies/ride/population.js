@@ -58,11 +58,15 @@ class Population {
      else span=-100
     }
     if(next&&gap<Math.max(16,a.v*2.6)){
-     let free=a.kind==='bike'&&!a.held&&!next.pass&&a.speed>next.v+.35&&
+     // Assisted chair can clear a short, slow group. Stay on the audited
+     // wheel line through C.2, with a buffer for completing a merge.
+     const assisted=a===this.me&&a.kind==='chair'
+     let free=(assisted?gap<7.5&&fast<1.50&&(a.s<19770||a.s>20255):a.kind==='bike')&&
+      !a.held&&!next.pass&&a.speed>next.v+(assisted?.07:.35)&&
       !passing.some(b=>Math.abs(a.s-b.s)<175)&&group.length<=4
      if(free){
       for(let j=i-d;j>=0&&j<all.length&&Math.abs(a.s-all[j].s)<4;j-=d)if(all[j].dir!==d)free=false;
-      const cruise=Math.max(8.1,fast+2.25,a.speed+.95);
+      const cruise=assisted?2.46:Math.max(8.1,fast+2.25,a.speed+.95);
       const reach=Math.max(...group.map(b=>(b.s-a.s)*d))
       const seconds=(reach+5)/(cruise-fast)+1.4+Math.max(0,cruise-a.v)/3.5
       const clear=oncoming?(oncoming.s-a.s)*d:171
@@ -72,14 +76,14 @@ class Population {
        if(g>180)break
        if(b.dir===d&&!group.includes(b)){if(g<reach+21+seconds*Math.max(0,fast-1.2))free=false;break}
       }
-      free=free&&seconds<12&&clear>seconds*(cruise+(oncoming?Math.max(oncoming.speed,oncoming.v):8))+5
+      free=free&&seconds<(assisted?16:12)&&clear>seconds*(cruise+(oncoming?Math.max(oncoming.speed,oncoming.v):8))+5
       if(free){
        a.pass={group,cruise,back:false};passing.push(a);for(let b of group)b.held=true
       }
      }
      if(!free){
       v=Math.min(v,Math.max(0,next.v+(gap-6.5)*.63))
-      if(v<a.speed-.12&&a.kind==='bike'){a.mode='yield';if(a===this.me&&old!=='yield')this.counts.yields++}
+      if(v<a.speed-.12&&(a.kind==='bike'||assisted)){a.mode='yield';if(a===this.me&&old!=='yield')this.counts.yields++}
      }
     }
    }

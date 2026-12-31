@@ -1,0 +1,31 @@
+# Number, scene, duration, first/last clock and viewing mode.
+# Map lengths are variable with chapter. No flood occurs during the dry ride.
+shots=[
+ (1,'map',6,0,0,'overview'),
+ (2,'road',5,0,5,'family'),
+ (3,'map',11,0,5410,'atlas'),
+ (4,'road',4,0,4,'creek'),
+ (5,'map',11,5410,11280,'atlas'),
+ (6,'road',4,0,4,'meadow'),
+ (7,'map',10,11280,16270,'atlas'),
+ (8,'road',4,0,4,'bend'),
+ (9,'map',9,16270,19840,'atlas'),
+ (10,'road',4,0,4,'enter'),
+ (11,'road',5,19840,20008,'opening'),
+ (12,'chair',6,20008,20019,'push'),
+ (13,'chair',5,20019,20027,'through'),
+ (14,'chair',4,20027,20034,'side'),
+ (15,'chair',4,20034,20042,'leave'),
+ (16,'road',5,20042,20225,'runout'),
+ (17,'map',6,20225,23893.902,'atlas'),
+ (18,'road',4,0,4,'finish'),
+ (19,'flood',3,0,5.95,'film'),
+ (20,'flood',3,12,17.95,'film'),
+ (21,'flood',5,18,24.95,'film'),
+ (22,'flood',3,25,30,'film'),
+ (23,'flood',6,32.7,40.7,'film'),
+ (24,'flood',4,40.7,41.02,'return'),
+ (25,'flood',4,20.5,25.8,'pass'),
+ (26,'map',6,23893.902,23893.902,'end')
+]
+fps=20

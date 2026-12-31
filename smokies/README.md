@@ -1,5 +1,9 @@
 # Where the River Turns
 
+**[The Long Rise · 2 min 21 s](rise.mp4)** · [Map and profile](ride.html?view=map&speed=32&play) · [Full wheelchair ride](ride.html?mode=chair&play) · [Evidence, limits and build](ride/production/long-rise.md)
+
+The full 3D ride now crosses C.2. The sub-5% grade target applies only to 19+840 through 20+225. Check the mapped building conflict at 9+670 and the abrupt terrain grade near 18+058 before interpreting the regional alignment.
+
 [BR10 · The High Water Line](https://hartswf0.github.io/bluefoot/smokies/20039.html) compares three new designs at 20+039. [Read the scenario assumptions, footprint audit and reproduction instructions](surge/README.md).
 
 [Open the Blue Foot Smokies report](https://hartswf0.github.io/bluefoot/smokies/) · [Route atlas](https://hartswf0.github.io/bluefoot/smokies/atlas.html) · [Terrain](https://hartswf0.github.io/bluefoot/smokies/terrain.html) · [Ride](https://hartswf0.github.io/bluefoot/smokies/ride.html)

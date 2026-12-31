@@ -226,7 +226,7 @@ function makeFlood(){
    void main(){gl_FragColor=vec4(.784,.88,.94,alpha);}`})
  const linesRain=new T.LineSegments(rainGeo,rainMat)
  linesRain.frustumCulled=false;scene.add(linesRain)
- return function updateFlood({time,level,surge=0,jam=0,option='X',deck=290.87,offset=0,rain=0,impact=-100,riding=false,mirror=true,travel,cut=false,wood:showWood=true}){
+ return function updateFlood({time,level,surge=0,jam=0,option='X',deck=290.87,offset=0,rain=0,impact=-100,riding=false,mirror=true,travel,cut=false,wood:showWood=true,snagAt=null}){
   sheet.visible=!cut
   snag.visible=!cut&&showWood&&(option==='X'||option==='A')
   if(cut||!showWood){
@@ -235,11 +235,11 @@ function makeFlood(){
    if(cut)return
    jam=0
   }
-  const t=time,flow=travel??(t*(riding?.68:3.5)),high=option==='C'||impact<-90
+  const t=time,flow=travel??(t*(riding?.68:3.5)),high=!snagAt&&(option==='C'||impact<-90)
   uniforms.clock.value=t;uniforms.base.value=level;uniforms.distanceRun.value=flow
   uniforms.storm.value=surge;uniforms.rainfall.value=rain
   const edge=offset+(option==='C'?2.2:1.8)
-  const rel=P(station,edge).sub(here).setY(0),X=rel.dot(tangent),Z=rel.dot(out)
+  const rel=(snagAt?snagAt.clone():P(station,edge)).sub(here).setY(0),X=rel.dot(tangent),Z=rel.dot(out)
   const age=high?t-23:impact,driftIn=max(0,-age)
   const reach=high?-age*3.5:driftIn*3.5
   // At the top stage even the high span has little room below its

@@ -1,0 +1,57 @@
+:root{color-scheme:dark;--sun:#ffdf94;--in:clamp(12px,3vw,36px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#132122;color:#fffaf0;font:14px system-ui,sans-serif;overflow:hidden;user-select:none}
+[hidden],body:not(.storm) .wet,.storm .dry{display:none!important}
+#stage,#loader{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+header,footer{position:fixed;left:0;right:0;pointer-events:none;padding:0 max(env(safe-area-inset-right),var(--in)) 0 max(env(safe-area-inset-left),var(--in));text-shadow:0 2px 6px #0008}
+header{top:0;padding-top:max(9px,env(safe-area-inset-top));padding-bottom:75px;background:linear-gradient(#071618d9,#0e181786 48%,transparent)}
+footer{bottom:0;padding-bottom:max(12px,env(safe-area-inset-bottom));padding-top:58px;background:linear-gradient(transparent,#091616c9 32%,#071616f7)}
+button,select,a,input{pointer-events:auto;font:600 14px system-ui;cursor:pointer;color:inherit;touch-action:manipulation}
+button,select{background:#0d1c1cd4;border:1px solid #fff4;border-radius:10px;min-width:0;min-height:43px;padding:0 11px}
+button:active,button[aria-pressed=true],#go{background:var(--sun);color:#212620;border-color:transparent}
+nav,.tabs,.controls,#manual,#variants,.read{display:flex;align-items:center;gap:6px}
+nav a,small{font-size:11px;font-weight:700;letter-spacing:.17em;text-decoration:none}
+nav a{margin-right:auto;padding:12px 0}
+nav button{min-height:39px;font-size:12px}
+.tabs{margin:12px 0 18px;gap:0}
+.tabs button{width:145px;border-radius:0}
+.tabs button:first-child{border-radius:11px 0 0 11px}
+.tabs button:last-child{border-radius:0 11px 11px 0}
+small{color:var(--sun)}
+h1,h2{font:400 clamp(31px,4vw,58px)/1.11 Georgia,serif;letter-spacing:-.035em;margin:5px 0}
+#sub{font-weight:550;font-size:14px;max-width:530px;line-height:1.45}
+footer>*{max-width:678px;margin-inline:auto}
+.read{justify-content:space-between;font:600 13px ui-monospace,monospace;letter-spacing:-.03em;margin-top:9px}
+#profile{position:relative;height:50px;margin-bottom:7px}
+#profile svg,#scrub{position:absolute;inset:0;width:100%;height:100%;margin:0}
+#profile svg{overflow:visible}
+#deck,#mark{stroke:var(--sun);stroke-width:2;fill:none;vector-effect:non-scaling-stroke}
+#fill{fill:#ffda8e28}#water{fill:#4cbfe99e}#mark{stroke:white}
+#scrub{opacity:0;touch-action:none}#profile:focus-within{outline:1px solid #fff8}
+.controls>*,#manual>*,#variants>*{flex:1}
+#manual{margin-top:7px}
+#manual button{touch-action:none;user-select:none;-webkit-user-select:none}
+#speed{flex:.44}#go{flex:1.15}
+#variants{margin-bottom:12px}#protection{flex:1.35}#snag{flex:.84}
+#loader{display:grid;place-content:center;background:#102122;text-align:center}
+#loader a{margin-top:20px}
+dialog{background:#102321;color:#f9f3e3;border:1px solid #ffffff30;border-radius:20px;width:min(565px,94vw);max-height:88dvh;padding:26px;user-select:text}
+dialog::backdrop{background:#0009}dialog h2{margin:24px 0}
+dialog p{line-height:1.55}dialog a,dialog h3{color:var(--sun)}dialog h3{margin:24px 0 0}
+table{width:100%;border-collapse:collapse}td{padding:6px 0;border-bottom:1px solid #fff3}td+td{text-align:right}
+#close{position:sticky;top:0;float:right;background:#314741}
+@media(max-width:530px){
+button,select{font-size:13px;padding:0 5px}nav button{padding:0 9px}.tabs button{flex:1}.read{font-size:12px}small{letter-spacing:.12em}#sub{font-size:13px}}
+@media(max-width:370px){
+button,select{font-size:12px;padding:0 3px}.read{font-size:11px}#sub{font-size:12px}nav a{font-size:10px}}
+@media(max-height:600px) and (orientation:landscape){
+header{padding-top:4px;padding-bottom:24px}nav a{font-size:10px}nav button,.tabs button{min-height:36px;font-size:12px}
+.tabs{position:absolute;left:46%;transform:translateX(-50%);top:6px;margin:0}.tabs button{width:118px}
+#readout{margin-top:4px}#line{font-size:25px;margin:2px 0}#sub{font-size:12px;max-width:370px}#tag{font-size:9px}
+footer{display:grid;grid-template-columns:1.15fr 1fr;column-gap:16px;align-items:end;padding-bottom:max(5px,env(safe-area-inset-bottom));padding-top:24px}
+footer>*{width:100%;margin:0}#profile{grid-row:2;grid-column:1;height:41px;margin:0}.read{grid-area:1/1;font-size:11px;align-self:center}
+.controls{grid-area:1/2}#manual,#variants{grid-area:2/2;margin:0}
+button,select{min-height:38px;font-size:12px;padding:0 4px}}
+#rail,#progress{stroke-width:3;vector-effect:non-scaling-stroke;stroke:#ffffff55}#progress{stroke:#fff}
+.storm #mark{stroke:#fff;stroke-width:2;stroke-dasharray:3 2}
+.storm #profile svg{height:94%}

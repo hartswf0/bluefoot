@@ -29,10 +29,11 @@ function bar(g,a,b,w,h,col){
  for(let i=0;i<4;i++){let j=(i+1)%4;g.quad(u[i],u[j],v[j],v[i],col)}
  g.quad(u[0],u[3],u[2],u[1],col);g.quad(...v,col)
 }
-function buildWorks(k){
+function buildWorks(k,bridge){
  let f=lines[k],group=new T.Group;scene.add(group)
  const moving=[],asphalt=C(0x676966),iron=C(k==='C'?0x9c422b:0x335552),dark=C(0x212f2f),sand=C(0xc1ad8e),ivory=C(0xffe6a5),rust=C(0xb06235),concrete=C(0xbcb6a1)
  const matTop=mat({side:T.DoubleSide,vertexColors:true,map:noiseTex(k==='B'||k==='C'?'planks':'pave')})
+ const paved=bridge?mat({side:T.DoubleSide,vertexColors:true,map:noiseTex('pave')}):null
  function piece(start,end,kind,hinge,drop=0,lag=0){
   let rg=new T.Group,beam=new Batch,top=new Batch
   group.add(rg)
@@ -91,9 +92,10 @@ function buildWorks(k){
    for(let s=start;s<end;s+=3)bar(beam,f(s,-w,-.54),f(s,w,-.54),.18,.21,iron)
   }
   let origin=f(hinge||start);rg.position.copy(origin)
-  for(let obj of [beam.obj(vmat,true),top.obj(matTop,false)]){
+  for(let obj of [beam.obj(vmat,true),top.obj(!high&&paved?paved:matTop,false)]){
    obj.position.copy(origin).negate();rg.add(obj)
   }
+  if(bridge)bridge.mount(rg,origin,start,end)
   if(drop){
    let toward=f(hinge===start?end:start).sub(origin).setY(0),axis=V(toward.z,0,-toward.x).normalize(),dist=toward.length()
    moving.push(q=>{
@@ -125,6 +127,10 @@ function buildWorks(k){
    const axis=f(s,1).sub(f(s,-1)).normalize()
    moving.push(q=>{let a=ease(q.fracture,0,1.5);wrap.quaternion.setFromAxisAngle(axis,a*1.08);wrap.position.copy(pivot);wrap.position.y-=a*1.55})
   }
+ }
+ if(bridge){
+  bridge.assemble(piece)
+  return group
  }
  if(k==='X'){
   piece(lo,20033,'pave');piece(20033,20038,'pave',20033,2.65);piece(20038,20041,'pave',20041,2.1,.27)

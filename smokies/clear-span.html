@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Long Rise · C at 20+039 · Blue Foot</title>
+<link rel="stylesheet" href="span/screen.css">
+<script>const GAP=true;let D</script>
+<script defer src="ride/three.js"></script><script defer src="ride/init.js"></script>
+<script defer src="ride/foliage.js"></script><script defer src="ride/forest.js"></script><script defer src="ride/road.js"></script><script defer src="ride/chair.js"></script>
+<script defer src="surge/model.js"></script><script defer src="surge/works.js?v=c2"></script>
+<script defer src="surge/river.js?v=c2"></script><script defer src="surge/sound.js"></script>
+<script defer src="span/path.js"></script><script defer src="span/scenario.js"></script><script defer src="span/seat.js"></script>
+<script defer src="span/site.js"></script><script defer src="span/scene.js"></script><script defer src="span/app.js"></script>
+</head>
+<body><canvas id="stage" aria-label="Interactive wheelchair ride and flood study of the Little River crossing"></canvas>
+<header><nav><a href="20039.html?path=C">‹ BLUE FOOT</a><button id="sound">Sound off</button><button id="about">Field notes</button></nav>
+<div class="tabs"><button id="ride">Wheelchair</button><button id="flood">Extreme flood</button></div>
+<section id="readout"><small id="tag"></small><h1 id="line"></h1><div id="sub"></div></section></header>
+<footer>
+<div id="variants" class="wet"><select id="protection" aria-label="Scour protection">
+<option value="both">Both armored</option><option value="west">West only</option><option value="east">East only</option><option value="none">No armor</option></select>
+<select id="strength" aria-label="Assumed loss reduction"><option value="0.2">20% effect</option><option value="0.35">35% effect</option><option value="0.5" selected>50% effect</option><option value="0.7">70% effect</option></select>
+<button id="snag">Jam on</button></div>
+<div class="read"><span id="position"></span><span id="stat"></span></div>
+<div id="profile"><svg viewBox="0 0 385 38" preserveAspectRatio="none" aria-hidden="true">
+<path id="fill"/><path id="water"/><path id="deck"/><path id="mark"/><path id="rail"/><path id="progress"/></svg>
+<input type="range" min="0" max="1" step="any" id="scrub" aria-label="Wheelchair distance"></div>
+<div class="controls"><button id="go">Ride</button>
+<select id="view" aria-label="Camera"></select>
+<select id="jump" class="dry" aria-label="Go to station"><option value="" disabled selected>Jump</option><option value="19840">Start</option><option value="20009">Truss</option><option value="20151.1">Steepest</option><option value="20225">Finish</option></select>
+<button id="speed" class="dry">1×</button><button id="peak" class="wet">Crest</button><button id="end" class="wet">Result</button>
+</div>
+<div id="manual" class="dry"><button id="push">Hold to push</button><button id="brake">Brake</button></div>
+</footer>
+<dialog id="notes">
+<button id="close">Close</button><small>BLUE FOOT &nbsp; / &nbsp; BR10 &nbsp; / &nbsp; C.2</small>
+<h2>The Long Rise</h2>
+<p>At 20+039 a level truss spans the hollow beside US 321. Start 105 station metres earlier and finish 49 later. This spreads the climb and descent over a longer stretch while lifting the crossing by 2.27 m.</p>
+<h3>One curve, four checks</h3>
+<p>Maximum absolute grade over each one-station interval, using actual horizontal distance. The chair travels 385.6 m toward Townsend. Its path runs 45 cm toward the highway from center.</p>
+<table><tr><td>Center</td><td>4.02%</td></tr><tr><td>Wheelchair</td><td>4.09%</td></tr><tr><td>Highway edge</td><td>4.37%</td></tr><tr><td>River edge</td><td>4.13%</td></tr></table>
+<p>The 6.4 m protection envelope and two 8 × 12 m apron allowances stay within one mapped assessment parcel. The tightest margin is 1.60 m at 20+151. Eastern ground needs up to 0.66 m of cut. Confirm title, rights, survey, utilities, staging and drainage. These checks cover this reach only.</p>
+<a href="span/fit.svg" target="_blank" rel="noopener"><img style="display:block;width:100%;margin-bottom:10px" src="span/fit.svg" alt="Property check with two apron allowances and the smallest clearance">Open the scaled plan ↗</a>
+<h3>Take the chair</h3>
+<p>Ride sets a steady pace. Hold to push switches to manual propulsion. Release to coast, brake to slow, then tap Auto for assistance. Hill hold prevents rollback. Scrub the profile or drag the view to look around. The seat camera sits back to show your hands. Speed and effort are illustrative. Accessibility review still needs cross slopes, joints, width, connections and testing with riders.</p>
+<h3>What breaks first?</h3>
+<p>The flood plays after evacuation. The stage reaches 296.83 m at the reference point, 3 m above the FEMA base flood elevation. This is the largest stress case in this study. The profile shows the still-water line against the intact deck. Waves and debris can reach higher. Even an intact span loses access when the ramps go under.</p>
+<p>Both ends get filter layers and keyed rock aprons at the truss seats and outer approaches. The paved end spans between buried caps on paired shafts. Their capacities are unverified. Select West seat or East seat to see beneath the water. Compare the same instant with a guard removed. Jam on holds a tree at the east bearing. The dotted line marks the selected station or first failure in the film. The white bar below it shows elapsed time. The four support checks use a cumulative erosion proxy. Effect means an assumed reduction of that loss. West and east percentages show the higher of the two loss indices on each side. At 100% of the release threshold the affected bay drops.</p>
+<p id="results"></p>
+<table aria-label="Four support checks at end of event"><thead><tr><th style="text-align:left">At 54 s</th><th style="text-align:right">Loss index</th></tr></thead><tbody id="probes"></tbody></table>
+<p>These are hypothetical outcomes. No measured armor effectiveness, flood probability or structural capacity is implied. The animation omits uplift, impact forces, sediment transport and many other failure modes. Require hydraulic, geotechnical, structural and access review before design or use.</p>
+<p><a href="https://github.com/hartswf0/bluefoot/blob/main/smokies/span/audit.md">Methods and sources ↗</a> · <a href="span/profile.csv" download>Grade register ↓</a> · <a href="20039.html?path=C">Earlier C and alternatives ↗</a></p>
+</dialog>
+<div id="loader"><small>LITTLE RIVER &nbsp; / &nbsp; 20+039</small><h2>The Long Rise</h2><p id="status">Preparing the terrain…</p><a href="./">Back to Blue Foot</a></div>
+</body></html>

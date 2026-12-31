@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The High Water Line · 20+039 · Blue Foot</title><link rel="stylesheet" href="surge/storm.css">
+<script>const GAP=true;let D</script>
+<script defer src="ride/three.js"></script><script defer src="ride/init.js"></script><script defer src="ride/foliage.js"></script><script defer src="ride/forest.js"></script><script defer src="ride/road.js"></script><script defer src="ride/bike.js"></script>
+<script defer src="surge/model.js"></script><script defer src="surge/works.js"></script><script defer src="surge/river.js"></script><script defer src="surge/sound.js"></script><script defer src="surge/play.js"></script></head>
+<body><canvas id="stage" style="position:fixed;inset:0;width:100%;height:100%"></canvas>
+<header>
+<div class="bar"><a class="brand" href="./">BLUE FOOT &nbsp; / &nbsp; BR10</a><button id="field">Site &amp; evidence</button></div>
+<div class="choices" aria-label="Design comparison">
+<button data-key="X">Original</button><button data-key="A">A · Low</button><button data-key="B">B · Trestle</button><button data-key="C">C · Truss</button>
+</div>
+</header>
+<aside><div id="signal"></div><span id="caption"></span></aside>
+<footer>
+<div id="numbers"><span id="metres"></span><span id="loss"></span></div>
+<div class="seek"><span id="timer"></span><input type="range" id="timeline" step=".05" min="0" max="54" aria-label="Time in scenario"><span id="endtime"></span></div>
+<div class="tools">
+<button id="go" class="primary">Play flood</button><button id="mode">Ride</button>
+<select id="view" aria-label="View"></select>
+<button id="settings">Storm</button><button id="sound" aria-label="Sound" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9H7L13 4V20L7 15H3Z"/><path id="waves" d="M17 9l5 6m0-6-5 6"/></svg></button></div>
+</footer>
+<dialog id="more"><button class="close">Close</button><small>LITTLE RIVER &nbsp; / &nbsp; 20+039</small>
+<h2>Test the crossing</h2><p>Select a crest relative to the local FEMA base flood elevation (BFE) of 293.83 m NAVD88. The largest scenario is an invented stress test. A maximum flood here is unknown.</p>
+<div class="grid"><button data-level="0">FEMA level</button><button data-level="1.5">+1.5 m</button><button data-level="3">+3 m</button></div>
+<label><input id="wood" type="checkbox" checked> Drifting timber and snags</label>
+<label><input id="cut" type="checkbox"> Hide the water to see erosion</label>
+<p id="result"></p>
+<table aria-label="Comparison under the selected storm"><thead><tr><th>Path</th><th>Peak¹</th><th>Release</th></tr></thead><tbody id="comparison"></tbody></table>
+<p class="note">¹ Water relative to the intact deck at BR10. Times are film seconds. A dash means no release in this scenario. All approaches flood.</p>
+<h3>Jump to a moment</h3>
+<div class="grid"><button data-seek="20.5">Driftwood</button><button data-seek="30">Crest</button><button data-seek="50">Aftermath</button></div>
+<button id="failure">Watch failure</button>
+<p>Film view briefly hides the water. Choose Bank to keep it visible. A 100% release index triggers the assumed break. Drag the scene to look around. Tap it to hide controls. A double tap resets the camera.</p>
+<button class="primary" id="run">Play from start</button>
+</dialog>
+<dialog id="evidence"><button class="close">Close</button><small>WALLAND GAP &nbsp; / &nbsp; BR10</small>
+<h2>Where the bank gives way</h2>
+<p>A bridge is proposed at 20+038.395, where the 2015 terrain drops to 288.56 m. The earlier visualization carries pavement across that hollow at 290.87 m. Each alternative treats this opening differently.</p>
+<img src="surge/site.svg" alt="The three alternatives between US 321 and Little River, with assessment lines and the FEMA elevation line">
+<p id="design"></p>
+<h3>Room inside the mapped polygon</h3>
+<table><thead><tr><th>Design</th><th>At BR10</th><th>Minimum</th><th>Road axis¹</th></tr></thead>
+<tbody><tr><td>A · Low</td><td>1.70 m</td><td>1.70 m</td><td>19.87 m</td></tr>
+<tr><td>B · Trestle</td><td>5.12 m</td><td>3.01 m</td><td>17.21 m</td></tr>
+<tr><td>C · Truss</td><td>9.48 m</td><td>2.61 m</td><td>14.65 m</td></tr></tbody></table>
+<p>¹ Nearest road centerline along the reach. All three deck and cap envelopes fit inside one assessment polygon. The tightest point for B and C moves to 20+150. The nearest mapped building is over 93 m away.</p>
+<p>Survey the property, highway rights, utilities, earthworks, drainage and temporary access. None is established by these lines. Check the ramps in particular. Peak one-metre grades reach 3.0% on A, 5.4% on B and 7.2% on C. Accessibility is unresolved.</p>
+<h3>How to read the storm</h3>
+<p>FEMA line 47009C_2274 represents a 1% annual chance flood at 964 ft NAVD88. The two higher crests have no assigned probability. A tilted water surface rises through the terrain. Timing, velocity, sediment loss and component releases are assumed. Water depth and marks in the film are illustrative.</p>
+<p>The erosion indicator accumulates at a chosen weak point as water rises. A jam speeds it up. A release index of 100% triggers the assumed break. This percentage is neither a probability nor a measurement. When a chosen loss threshold is reached the model releases a seat or pavement panel. The opening, materials and damage are concepts. No calibrated hydraulics, load capacity or duration to failure is implied.</p>
+<p><a href="https://github.com/hartswf0/bluefoot/blob/main/smokies/surge/check.md">Property review and data sources ↗</a> · <a href="surge/sections.csv" download>Study sections ↓</a> · <a href="gap.html?site=1">Wider reach ↗</a> · <a href="ride.html?station=20039">Full ride ↗</a></p>
+</dialog>
+<div id="loader"><div><small>BLUE FOOT &nbsp; / &nbsp; LITTLE RIVER</small><h2>The High Water Line</h2><p id="status">Preparing the terrain…</p><a href="./">Return to Blue Foot</a></div></div>
+<script defer src="surge/ui.js"></script></body></html>

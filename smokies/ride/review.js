@@ -155,6 +155,7 @@ function review(){
  <div class="measures"><div>Earlier deck <b>288.60 m</b></div><div>Mapped base flood elevation <b>292.61 m</b></div><div>Alternative surface <b>293.65 m</b></div></div>
  <p>Elevations use NAVD88. The earlier surface was 4.01 m below this line. The alternative surface is 1.04 m above it at this crossing. The underside, supports and approaches remain exposed. This single comparison does not establish flood clearance or predict washout.</p>
  <h3>Both approaches remain low</h3>
+ <p><a href="20039.html">Ride three alternatives and test a flood at 20+039 ↗</a></p>
  <p>At the other two mapped crossings the approach surface is below the local base flood elevation. Select either section to see the height difference. The gold line marks a mapped elevation, not a simulated flood.</p>
  <button id="west">19+362 · 1.20 m below</button><button id="east">20+039 · 2.96 m below</button>
  <p>The Townsend crossing falls within two station metres of the smallest mapped property margin. Check this tie-in first. Raising the deck alone leaves the access problem unresolved.</p>

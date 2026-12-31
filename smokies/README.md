@@ -1,5 +1,7 @@
 # Where the River Turns
 
+[BR10 · The High Water Line](https://hartswf0.github.io/bluefoot/smokies/20039.html) compares three new designs at 20+039. [Read the scenario assumptions, footprint audit and reproduction instructions](surge/README.md).
+
 [Open the Blue Foot Smokies report](https://hartswf0.github.io/bluefoot/smokies/) · [Route atlas](https://hartswf0.github.io/bluefoot/smokies/atlas.html) · [Terrain](https://hartswf0.github.io/bluefoot/smokies/terrain.html) · [Ride](https://hartswf0.github.io/bluefoot/smokies/ride.html)
 
 The report connects the mapped 14.84-mile greenway proposal to a 780 m visualization at Walland Gap. Maryville, Walland and Townsend are the geographic connection to the [Volholla prototype](https://hartswf0.github.io/vol-air/). No lodging parcel or greenway access is assumed.

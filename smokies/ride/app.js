@@ -60,6 +60,11 @@ function pointView(){
  if(view==='sky'){from=P(s-18,10,28);to=P(s+7,0,0);fov=54}
  if(view==='front'){from=P(s+6.1*span,o*.67,1.42);to=P(s-1,o*.75,1.06);fov=48}
  if(view==='river'){from=P(s-11,20,4.5);to=P(s,0,-1.45);fov=46}
+ // At the two low approaches the river camera is behind dense trees.
+ if(GAP&&stress&&sectionIndex!==1){
+  const rise=flood.bfe[sectionIndex].metres-P(s).y
+  from=P(s-7.6,1.21,2.5);to=P(s+.1,0,rise*.5);fov=45
+ }
  if(GAP&&view==='road'){let i=roadAt(s);from=A(i,-1.8,1.6);to=A(i+10,-1.8,1.3);fov=56}
  if(view!=='eyes'&&!GAP)from.y=max(from.y,sample(from.x,from.z).h+.65)
  return {s,from,to,fov}

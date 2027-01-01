@@ -68,8 +68,9 @@ function makeChair(scene,variant=0) {
     ix.push(k,k+1+j,k+1+(j+1)%n)
    }
   }
-  shade(0,.065,.37,.51,.48);
-  for(let s of sides){shade(.252*s,axle,.063,.156,.93);shade(.194*s,front,.057,.094,.89)}
+  shade(0,.036,.51,.64,.56);
+  shade(-.14,.19,.59,.64,.19);
+  for(let s of sides){shade(.252*s,axle,.101,.208,.96);shade(.194*s,front,.08,.124,.91)}
   data.contact=new T.BufferGeometry();
   data.contact.setAttribute('position',new T.Float32BufferAttribute(p,3));
   data.contact.setAttribute('color',new T.Float32BufferAttribute(c,4));data.contact.setIndex(ix);

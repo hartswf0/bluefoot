@@ -1,5 +1,7 @@
 # Where the River Turns
 
+**[Between the Banks · 2 min 27 s](https://hartswf0.github.io/bluefoot/smokies/banks.html)** · [Fly all 14.84 miles](https://hartswf0.github.io/bluefoot/smokies/ride.html?view=flight&speed=32&play) · [Film, sources and replay method](ride/production/second/README.md)
+
 **[The Long Rise · 2 min 21 s](rise.mp4)** · [Map and profile](ride.html?view=map&speed=32&play) · [Full wheelchair ride](ride.html?mode=chair&play) · [Evidence, limits and build](ride/production/long-rise.md)
 
 The full 3D ride now crosses C.2. The sub-5% grade target applies only to 19+840 through 20+225. Check the mapped building conflict at 9+670 and the abrupt terrain grade near 18+058 before interpreting the regional alignment.

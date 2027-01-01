@@ -97,7 +97,7 @@ function buildOverview(){
   }
  }
  mapDisplay=()=>{
-  map.hidden=view!=='map'
+  map.hidden=view!=='map'&&!(view==='flight'&&!air)
   if(!map.hidden)render()
   return !map.hidden
  }

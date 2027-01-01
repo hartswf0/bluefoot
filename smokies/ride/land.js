@@ -28,6 +28,18 @@ function sample(x,z){
  if(p<6)h=deck?min(h,l-.5+max(0,p-2)*2):mix(l-.14,h,sm((p-2.85)/3.15))
  return {p,v,w,h}
 }
+// Break up the uniform turf with a second scale of matted thatch.
+function vergeSoil(){
+ const m=noiseTex('soil'),keep=seed
+ const g=m.image.getContext('2d')
+ for(let i=0;i<13500;i++){
+  const x=rand()*512,y=rand()*512,a=rand()*PI
+  g.fillStyle=pick(['#514b2d38','#56422032','#c2af653a','#e1d89836','#403b2231'])
+  g.beginPath();g.ellipse(x,y,R(.36,1.7),R(1.24,6.6),a,0,TAU);g.fill()
+ }
+ seed=keep
+ return m
+}
 function landscape(){
  scene.fog=new T.FogExp2(0xe4dfc6,.0089)
  for(let i=0;i<D.track.length;i++){
@@ -50,7 +62,7 @@ function landscape(){
   }
  })
  let surface=map=>mat({map,vertexColors:true,side:T.DoubleSide})
- barkMat=mat({vertexColors:true});grassMat=surface(noiseTex('soil'));paveMat=surface(noiseTex('pave'));boardMat=surface(noiseTex('planks'));leavesMat=leafMat()
+ barkMat=trunkMaterial();grassMat=surface(vergeSoil());paveMat=surface(noiseTex('pave'));boardMat=surface(noiseTex('planks'));leavesMat=leafMat()
  channelMat=riverSurface()
 }
 function makeTile(i,j){
@@ -63,29 +75,45 @@ function makeTile(i,j){
  for(let v=0;v<=80;v+=step)for(let u=0;u<=80;u+=step){
   let X=x+u,Z=z+v,{h,w}=sample(X,Z),id=terrain.p.length/3
   if(step===2&&(u===0||u===80||v===0||v===80))h=spanGround(X,Z)
-  terrain.vertex(V(X,h,Z),landTone(X,Z,w).multiplyScalar(.94+.16*sin(X/17+sin(Z/8))+.1*cos(Z/11)),X/6,Z/6)
+  terrain.vertex(V(X,h,Z),landTone(X,Z,w).multiplyScalar(1.05+.19*sin(X/17+sin(Z/8))+.09*cos(Z/11)+.10*sin(.64*X+.47*Z)),X/6,Z/6)
   if(v&&u)terrain.i.push(id-stride-1,id-1,id,id-stride-1,id,id-stride)
+ }
+ // Use the same triangle diagonal as the visible soil. A verge can
+ // straddle this tile's boundary, so sample adjacent tiles as needed.
+ function grade(X,Z){
+  if(X<x||X>=x+80||Z<z||Z>=z+80){
+   const fine=spanTile(floor(X/80),floor(Z/80)),d=fine?2:4
+   const a=d*floor(X/d),b=d*floor(Z/d),u=(X-a)/d,v=(Z-b)/d
+   const y=fine?spanGround:(u,v)=>sample(u,v).h
+   return y(a,b)*(1-max(u,v))+y(a+d,b+d)*min(u,v)+(u>v?y(a+d,b):y(a,b+d))*abs(u-v)
+  }
+  let u=(X-x)/step,v=(Z-z)/step,id=3*(floor(v)*stride+floor(u))+1
+  u-=floor(u);v-=floor(v)
+  const pos=terrain.p
+  return pos[id]*(1-max(u,v))+pos[id+3]*max(0,u-v)+pos[id+3*stride]*max(0,v-u)+pos[id+3*stride+3]*min(u,v)
  }
  for(let a=0;a<130;a++){
   let X=x+rand()*80,Z=z+rand()*80,{h,p,v,w}=sample(X,Z)
   if(p<(a<65?(spanTile(i,j)?12:7.4):2.45)||v<1.48||w<.36||rand()>grove(X,Z,a>=65)||inBuilding(X,Z))continue
   let bush=a>=65,close=p<8,hgt=bush?R(.43,1.92):R(8,23),r=hgt*R(.17,.29)
+  h=grade(X,Z)
   let base=V(X,h-1.4,Z),top=V(X+R(-.6,.6),h+hgt*.77,Z+R(-.6,.6)),c=C(pick(palette)).multiplyScalar(R(.78,1.15))
   if(bush){
-   for(let k=0;k<2;k++)shrub(leaf,top,hgt*1.14,hgt*.85,c,k*1.57+rand(),.1)
-  }else{
-   let mid=base.clone().lerp(top,R(.39,.62))
-   stem.rod(base,mid,.020*hgt,.012*hgt,wood,5);stem.rod(mid,top,.013*hgt,.04,wood,4)
-   let num=close?9:6
-   for(let k=0;k<num;k++){
-    let t=k/num,az=a+k*2.39,sz=r*(1.3-t*.55)
-    let end=mid.clone().lerp(top,.32+.91*t).add(V(sin(az)*sz*.72,0,cos(az)*sz*.72))
-    const joint=mid.clone().lerp(end,.55);joint.y-=.18*sz
-    stem.rod(mid,joint,.104,.071,wood,4);stem.rod(joint,end,.072,.021,wood,3)
-    let tone=c.clone().multiplyScalar(.62+.64*t)
-    shrub(leaf,end,sz*1.4,sz*1.43,tone,az,.41*sin(az))
-    shrub(leaf,end,sz*1.24,sz*1.25,tone,az+1.57,-.6)
+   top.y-=hgt*.26
+   for(let k=0;k<2;k++)shrub(leaf,top,hgt*1.14,hgt*.94,c,k*1.57+rand(),.1)
+   const keep=seed
+   shrub(leaf,V(X,h+hgt*.24,Z),hgt*.72,hgt*.58,c.clone().multiplyScalar(.69),rand()*PI,-.37)
+   if(p>4&&v>3&&w>2){
+    for(let k=0;k<(small?4:8);k++){
+     const a=rand()*TAU,d=R(.58,1.98)
+     const q=V(X+cos(a)*d,h,Z+sin(a)*d)
+     verge(leaf,q,R(.41,.79),R(.31,.67),a,C(0x677136),grade)
+    }
    }
+   seed=keep
+  }else{
+   const detail=p<15||v<7||w<6
+   woodlandTree(stem,leaf,base,top,.015*hgt,r,hgt,c,wood,detail,1+4*(close?9:6))
   }
  }
  for(let [type,s,k,width] of features.get(tag)||[]){
@@ -120,13 +148,20 @@ function makeTile(i,j){
     }else{
      const e=y-.12*side*u,en=yn-.12*side*v
      frame.quad(P(s,e,.006),P(n,en,.006),P(n,en-side*mix(.0546,.04,v),.008),P(s,e-side*mix(.0546,.04,u),.008),C(0xe4d6ba))
-     for(let m=0;m<8;m++){
-      let d=s+R(0,n-s),o=side*R(1.9,3.82),a=P(d,o,-.16),color=C(pick([0xa9a744,0x92933a,0x89912d,0xb9924c]))
-      for(let l=0;l<4;l++){
-       let tip=a.clone().add(V(R(-.14,.14),R(.21,.63),R(-.14,.14)))
-       stone.quad(a,a.clone().add(V(.055,0,.03)),tip,tip,color.clone().multiplyScalar(.4),0,0,1,1,color)
-      }
+     const keep=seed
+     // Follow the rendered soil, varying density along the mown edge.
+     for(let m=0;m<(small?13:18);m++){
+      const d=s+R(0,n-s),o=R(2.17,5.95),a=P(d,o*side)
+      const {p,v,w,h}=sample(a.x,a.z)
+      if(p<.32||v<.29||w<0||inBuilding(a.x,a.z))continue
+      const patch=.72+.18*sin(.61*d+o)+.11*sin(d*.26+side)
+      const height=R(.23,.64)*patch*cl(.49+(o-2)*.52,.53,1.18)
+      const c=C(pick([0x727738,0x676737,0x576132,0x867945,0x787d37])).multiplyScalar(patch)
+      a.y=h-.027
+      verge(leaf,a,height,min(p-.04,R(.22,.49)),rand()*PI,c,grade)
      }
+     seed=keep
+     for(let k=0;k<120;k++)rand() // retain the original eight four-blade draws
     }
    }
    if(!on&&s%6===0)frame.quad(P(s,-.024,.015),P(s,.024,.015),P(s+1.18,.024,.015),P(s+1.18,-.024,.015),C(0xf2c465))
@@ -162,7 +197,7 @@ function makeTile(i,j){
   }
  }
  terrain.obj(grassMat);stem.obj(barkMat,true);leaf.obj(leavesMat,true,false);stone.obj(vmat);path.obj(paveMat);frame.obj(vmat,true);board.obj(boardMat,true);asphalt.obj(paveMat);streamBed.obj(channelMat,false,false)
- buildingsTile(x,z)
+ buildingsTile(x,z,grade)
  return scene.children.slice(start)
 }
 function streamLand(t,p){

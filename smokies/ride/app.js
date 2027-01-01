@@ -61,7 +61,7 @@ function pointView(){
  if(view==='eyes'){from=P(s,o,1.56);to=P(s+10,o*.64,1.16);fov=65}
  if(view==='sky'){from=P(s-18,10,28);to=P(s+7,0,0);fov=54}
  if(view==='front'){from=P(s+6.1*span,o*.67,1.42);to=P(s-1,o*.75,1.06);fov=48}
- if(view==='river'){from=P(s-11,20,4.5);to=P(s,0,-1.45);fov=46}
+ if(view==='river'){const lift=1-sm(cl((s-19630)/66));from=P(s-11,20+3*lift,4.5+14*lift);to=P(s,0,-1.45);fov=46}
  // At the two low approaches the river camera is behind dense trees.
  if(GAP&&stress&&sectionIndex!==1){
   const rise=flood.bfe[sectionIndex].metres-P(s).y
@@ -72,7 +72,9 @@ function pointView(){
  return {s,from,to,fov}
 }
 function draw(){
+ if(!GAP&&view==='flight'&&!air)ensureAir()
  if(!GAP&&mapDisplay()){hud({s:me.s});audioUpdate(me.s);return}
+ if(!GAP&&view==='flight'&&air){air(me.s,angle,tilt);hud({s:me.s});audioUpdate(me.s);return}
  const now=Math.round((pop.time+((running&&!window.studio)?rem:0))*100000)/100000,q=film?cut(now):pointView(),{s,from,to,fov}=q
  if(GAP)gapDraw(q,now)
  else {streamLand(now,from);lightValley(s)}
@@ -211,12 +213,12 @@ function controls(){
  $('speed').onclick=()=>{speed=({1:2,2:4,4:8,8:16,16:32,32:1})[speed];dirty=true}
  $('camera').onchange=e=>{
   if(e.target.value==='film'){startFilm();return}
-  if(view==='map'&&speed>4)speed=1
+  if(['flight','map'].includes(view)&&!['map','flight'].includes(e.target.value)&&speed>4)speed=1
   view=e.target.value;film=false;lastShadow=null;existing=stress=false;tilt=angle=0;dirty=true
   if(view==='river'&&(me.s<19620||me.s>19925))moveTo(19725)
  }
  if(!GAP)$('traveler').onclick=changeMode
- if(!GAP)$('info').onclick=()=>show('<h2>The Shared Path</h2><p>Ride the 14.84-mile Maryville to Townsend proposal. Switch between bicycle and wheelchair at any point. The grade beside the location follows the seated line in one-metre station intervals. Only the 385 m C.2 study targets grades under 5%. The full ride assumes automatic propulsion and does not establish accessible passage. Drag the view to look around. Tap the scene to hide controls or double-tap to face forward. The speed button accelerates the whole world up to 32×. Leaving a fast map restores normal speed. Find lets you choose who to meet and how fast to ride.</p><p>The '+pop.all.length+' travelers follow simulated rules. The rider waits for oncoming traffic to clear, passes on the left and rejoins the right. The population is illustrative. Road crossings and grades are unresolved.</p><p>Orange outlines flag 12 structures close to the line. The route intersects a mapped building at 9+670. No detour or demolition is assumed. Choose Map in the camera menu. Tap the route or elevation profile to jump. Orange labels mark the overlap and a steep modeled descent near 18+058. It may reflect interpolation or survey differences. Confirm both in the field.</p><p>The regional proposal is smoothed for playback, with C.2 inserted from 19+840 to 20+225. USGS historical terrain is adapted at the route and extended outside the data. TDOT and Census linework locates the highway and waterways. Surroundings and structures are conceptual. No public access, accessibility, safety or construction feasibility is established.</p><p>USGS 3DEP, USDA NAIP, Mapzen terrain tiles, TDOT and Census. Adapted USA Structures footprints by ORNL and the FEMA Geospatial Response Office, CC BY 4.0. Roofs and facades are illustrative. <a href="https://github.com/hartswf0/bluefoot/blob/main/smokies/ride/production/buildings.md">Source and conflict register ↗</a></p><a href="gap.html">Study the Walland Gap constraint ↗</a> · <a href="terrain.html?station='+me.s.toFixed(1)+'">Inspect the original ground ↗</a>')
+ if(!GAP)$('info').onclick=()=>show('<h2>The Shared Path</h2><p>Ride the 14.84-mile Maryville to Townsend proposal. Switch between bicycle and wheelchair at any point. The grade beside the location follows the seated line in one-metre station intervals. Only the 385 m C.2 study targets grades under 5%. The full ride assumes automatic propulsion and does not establish accessible passage. Drag the view to look around. Tap the scene to hide controls or double-tap to face forward. The speed button accelerates the whole world up to 32×. Choose Flyover for an aerial view with relief exaggerated 1.65×. The exaggeration only affects the aerial picture. Leaving a fast map or flight restores normal speed. Find lets you choose who to meet and how fast to ride.</p><p>The '+pop.all.length+' travelers follow simulated rules. The rider waits for oncoming traffic to clear, passes on the left and rejoins the right. The population is illustrative. Road crossings and grades are unresolved.</p><p>Orange outlines flag 12 structures close to the line. The route intersects a mapped building at 9+670. No detour or demolition is assumed. Choose Map in the camera menu. Tap the route or elevation profile to jump. Orange labels mark the overlap and a steep modeled descent near 18+058. It may reflect interpolation or survey differences. Confirm both in the field.</p><p>The regional proposal is smoothed for playback, with C.2 inserted from 19+840 to 20+225. USGS historical terrain is adapted at the route and extended outside the data. TDOT and Census linework locates the highway and waterways. Surroundings and structures are conceptual. No public access, accessibility, safety or construction feasibility is established.</p><p>USGS 3DEP, USDA NAIP, Mapzen terrain tiles, TDOT and Census. Adapted USA Structures footprints by ORNL and the FEMA Geospatial Response Office, CC BY 4.0. Roofs and facades are illustrative. <a href="https://github.com/hartswf0/bluefoot/blob/main/smokies/ride/production/buildings.md">Source and conflict register ↗</a></p><a href="gap.html">Study the Walland Gap constraint ↗</a> · <a href="terrain.html?station='+me.s.toFixed(1)+'">Inspect the original ground ↗</a>')
  $('extra').onclick=GAP?()=>review():find
  $('close').onclick=()=>$('panel').close()
  let look=null,dragged=false
@@ -236,8 +238,13 @@ async function main(){
   if(query.get('mode')==='chair'){traveler='chair';view='eyes'}
  }
  reset(cl(parseFloat(query.get('station'))||(GAP?19655:0),first,last))
- if((!GAP?['map','front','sky','chase','eyes']:['front','sky','chase','eyes']).includes(query.get('view')))view=query.get('view')
+ if((!GAP?['flight','map','front','sky','chase','eyes']:['front','sky','chase','eyes']).includes(query.get('view')))view=query.get('view')
+ if(!GAP&&view==='flight')await ensureAir()
  controls()
+ if(!GAP&&query.has('fromFilm')&&Number.isFinite(+query.get('fromFilm'))){
+  const link=document.querySelector('.brand a')
+  link.textContent='‹ BACK TO FILM';link.href='banks.html?t='+cl(+query.get('fromFilm'),0,147)
+ }
  if(GAP&&!query.has('station'))startFilm(true);if(GAP&&query.has('site')){compare("level");review()}
  draw();$('loader').hidden=true;window.ready=true
  if(!GAP&&[1,2,4,8,16,32].includes(+query.get('speed')))speed=+query.get('speed')

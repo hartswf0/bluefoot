@@ -26,7 +26,7 @@ function lightValley(s){
  const gap=sm((s-15000)/3700),sk=sky.material.uniforms
  sk.edge.value.set(0xffecc8).lerp(C(0xffdfad),gap)
  sk.zen.value.set(0x4278a1).lerp(C(0x315978),gap)
- scene.fog.color.copy(sk.edge.value);scene.fog.density=.0076
+ scene.fog.color.set(0xc3c8c2).lerp(C(0xd6c7a9),gap*.45);scene.fog.density=.00635
  sunvec.set(.54,.47,-.76).normalize()
  sun.color.set(0xffdbac)
  sun.intensity=3.51
@@ -80,9 +80,10 @@ function changeMode(){
  cue(traveler==='chair'?'Seated view · Concept grades':'Cyclist · Follow')
 }
 function alongRoute(s){
+ if(view==='flight')$('stats').textContent='Relief ×1.65'
  const detailed=view==='sky'||view==='map'?'above':view==='chase'?'follow':'eyes'
  $('cross').href=s>=west&&s<=east?'clear-span.html?station='+s.toFixed(2)+'&view='+detailed:'clear-span.html'
- if(traveler==='chair'&&s<last)$('stats').textContent='Chair · '+me.v.toFixed(1)+' m/s'
+ if(view!=='flight'&&traveler==='chair'&&s<last)$('stats').textContent='Chair · '+me.v.toFixed(1)+' m/s'
 
  const here=structureReviews.find(r=>s>=r.start-16&&s<=r.end+4)
  if(here){
@@ -90,7 +91,8 @@ function alongRoute(s){
   $('badge').style.color='#ffad83'
  }else{
   $('badge').style.color=''
-  if(traveler==='chair'){
+  if(view==='flight')$('badge').textContent='Relief ×1.65'
+  else if(traveler==='chair'){
    const i=min(floor(s),Math.ceil(last)-1),d=seatLine(min(last,i+1)).sub(seatLine(i))
    const grade=100*d.y/Math.hypot(d.x,d.z)
    if(abs(grade)>=5)$('badge').style.color='#ffad83'

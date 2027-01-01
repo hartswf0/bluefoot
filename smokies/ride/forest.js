@@ -1,50 +1,143 @@
 let leafUniform={value:0},forestPieces=[];
 function leafmap(){
- if(window.leafatlas){seed=window.afterLEAF;return new T.CanvasTexture(window.leafatlas)}let [g,t]=tex(1024);
- function unit(x,y,r,k){
- g.save();g.beginPath();g.rect(x,y,512,512);g.clip();g.translate(x+256,y+256);
- function sprig(x,y,a,l,th,n,v){
-  let q=x+l*cos(a),p=y+l*sin(a);
-  if(n>0){
-   g.beginPath();g.moveTo(x,y);g.lineWidth=th;g.lineTo(q,p);g.strokeStyle='rgba(95,76,46,.94)';g.stroke();
-   let m=n==3?5:3;
-   for(let i=0;i<m;i++){let turn=(i-m*.5+.5)*R(.63,1.13)+R(-.24,.24);
-    sprig(mix(x,q,R(.64,1)),mix(y,p,R(.65,1)),a+turn,l*R(.59,.9),th*.64,n-1,v+R(-.08,.08))}
-  }else{
-   let s=R(.66,1.06),brightness=v*(1.1-y/490);
-   for(let i=0;i<16;i++){
-    let u=R(0,TAU),w=R(3,31)*s,h=cl((brightness*R(.65,1.18))*240,56,255)|0;
-    g.fillStyle='rgb('+h+','+h+','+floor(.86*h)+')';
-    g.beginPath();g.ellipse(q+w*cos(u),p+w*sin(u),R(1.7,4.6)*s,R(4,10.5)*s,a+u,0,TAU);g.fill()
-   }
-  }
- }
- for(let i=0;i<6;i++)sprig(R(-17,17),R(-14,30),i*TAU/6+R(-.37,.37),R(53,98),4,3,.79);
- g.restore()
- }
- for(let i=0;i<4;i++)unit((i%2)*512,(i>>1)*512,1,i)
- t.anisotropy=1;return t
+ seed=window.afterLEAF
+ const img=window.leafatlas
+ const t=new T.Texture(img)
+ if(img.complete)t.needsUpdate=true
+ else img.addEventListener('load',()=>{t.needsUpdate=true},{once:true})
+ return t
 }
-function leafMat(){
- let m=new T.MeshBasicMaterial({map:leafmap(),side:T.DoubleSide,vertexColors:true,alphaTest:.43});
- m.onBeforeCompile=s=>{s.uniforms.windTime=leafUniform;
- s.vertexShader='varying float facing;uniform float windTime;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
- float b=sin(.28*position.x+.15*position.z+windTime*1.4);
- transformed.x+=b*(.045+.02*sin(position.y*2.+windTime*3.7));
- transformed.y+=.022*cos(position.y+windTime*1.83+b);
- facing=abs(dot(normalize(normal), normalize(cameraPosition-position)));
- `);
- s.fragmentShader='varying float facing;\n'+s.fragmentShader.replace('#include <alphatest_fragment>',`diffuseColor.a*=smoothstep(.082,.30,facing);
- #include <alphatest_fragment>`)}
+// Bark striations in world space avoid a visible seam around tapered limbs.
+function trunkMaterial(){
+ const m=mat({vertexColors:true})
+ m.onBeforeCompile=s=>{
+  s.vertexShader='varying vec3 barkPos;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nbarkPos=position;')
+  s.fragmentShader='varying vec3 barkPos;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   vec3 b=barkPos;
+   float a=dot(b.xz,vec2(64.,87.))+2.7*sin(b.y*2.1+12.*b.x);
+   float r=sin(a)+.5*sin(2.63*a+sin(b.y*5.))+ .7*cos(b.z*150.-b.x*40.+3.*b.y);
+   diffuseColor.rgb*=.96+.19*r*(1.-smoothstep(1.,4.,fwidth(a))); `)
+ }
  return m
 }
-function shrub(b,p,w,h,c,az,slant=0){
- let i=rand()<.5?.001:.501,j=rand()<.5?.001:.501,o=V(cos(az)*w,0,sin(az)*w),v=V(-sin(az)*h*sin(slant),h*cos(slant),cos(az)*h*sin(slant));
- let l=p.clone().sub(o),r=p.clone().add(o);
- b.quad(l.clone().sub(v),r.clone().sub(v),r.add(v),l.add(v),c.clone().multiplyScalar(.46),i,j,i+.498,j+.498,c.clone().multiplyScalar(1.22))
+function leafMat(){
+ let m=new T.MeshBasicMaterial({map:leafmap(),side:T.DoubleSide,vertexColors:true,alphaTest:.32})
+ m.onBeforeCompile=s=>{
+  s.uniforms.windTime=leafUniform
+  s.uniforms.solar={value:sunvec}
+  s.uniforms.sunAmount={get value(){return sun.intensity}}
+  s.vertexShader='varying float facing;uniform float windTime;uniform vec3 solar;uniform float sunAmount;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+   vec3 eye=normalize(cameraPosition-position);
+   float b=sin(.28*position.x+.15*position.z+windTime*1.4);
+   float tip=fract(uv.y*4.);
+   transformed.x+=b*tip*(.064+.018*sin(position.y*2.+windTime*3.7));
+   transformed.y+=.022*tip*cos(position.y+windTime*1.83+b);
+   facing=abs(dot(normalize(normal),eye));
+   float rim=max(0.,dot(-eye,solar));
+   float light=.65+.43*abs(dot(normal,solar))+.18*tip;
+   light*=.46+.15*sunAmount;
+   vColor.rgb*=light*mix(vec3(.88,.98,1.12),vec3(1.24,1.06,.81),tip)+rim*rim*rim*vec3(.46,.29,.09);
+  `)
+  s.fragmentShader='varying float facing;\n'+s.fragmentShader.replace('#include <alphatest_fragment>',`diffuseColor.a*=smoothstep(.13,.44,facing);
+   #include <alphatest_fragment>`)
+ }
+ return m
+}
+// UV rows select hardwood boughs, needle sprays and seeded grasses.
+function shrub(b,p,w,h,c,az,slant=0,kind=0){
+ const i=floor(rand()*4)*.25+.002,row=floor(rand()*2),j=.25*(kind||row)+.002
+ const o=V(cos(az)*w,0,sin(az)*w),v=V(-sin(az)*h*sin(slant),h*cos(slant),cos(az)*h*sin(slant))
+ const l=p.clone().sub(o),r=p.clone().add(o)
+ const lo=c.clone().multiplyScalar(kind===3?.19:.44),hi=c.clone().multiplyScalar(kind===3?1.02:1.42)
+ if(kind===3||w<(small?3.1:1.8)){
+  b.quad(l.clone().sub(v),r.clone().sub(v),r.add(v),l.add(v),lo,i,j,i+.246,j+.246,hi)
+  return
+ }
+ // A shallow convex arch keeps a broad bough from going paper-thin
+ // against the sky. Four triangles share a sunlit middle vertex.
+ const n=b.p.length/3
+ b.vertex(l.clone().sub(v),lo,i,j)
+ b.vertex(r.clone().sub(v),lo,i+.246,j)
+ b.vertex(r.add(v),hi,i+.246,j+.246)
+ b.vertex(l.add(v),hi,i,j+.246)
+ const q=p.clone().addScaledVector(V(-sin(az),.43,cos(az)),w*.33)
+ b.vertex(q,c,i+.123,j+.123)
+ for(let k=0;k<4;k++)b.i.push(n+k,n+(k+1)%4,n+4)
+}
+// Keep the survey / tile PRNG independent of branch detail. The skipped
+// draws are the old generator's per-tree budget, including the crown.
+function woodlandTree(g,b,base,top,r,w,h,color,bark,detail,budget){
+ const previous=seed
+ const pine=rand()<.15,high=rand()<.42
+ const crown=pine?C(pick([0x395b44,0x45623b,0x324e3c])):color
+ const trunk=bark.clone().multiplyScalar(R(.72,1.12))
+ let start=pine?.28:high?.53:R(.33,.47)
+ const mid=base.clone().lerp(top,start).add(V(R(-.04,.04)*h,0,R(-.04,.04)*h))
+ const foot=base.clone().lerp(mid,cl(1.89/(mid.y-base.y),.12,.84))
+ const sides=detail?6:4
+ g.rod(base,foot,r*1.72,r,trunk,sides)
+ g.rod(foot,mid,r,r*.73,trunk,sides)
+ g.rod(mid,top,r*.77,.03,trunk,sides)
+ const count=detail&&!small?10:pine?8:6,phase=rand()*TAU
+ // Overlapping whorls join the side sprays to a continuous leader.
+ if(pine){
+  for(let k=0;k<6;k++){
+   const t=k/5,p=mid.clone().lerp(top,t)
+   const size=w*(1.24-.94*t)
+   shrub(b,p,size,h*(.17-.065*t),crown.clone().multiplyScalar(.56+.53*t),phase+k*2.4,-.14,2)
+  }
+ }
+ for(let k=0;k<count;k++){
+   const t=k/(count-1),a=phase+k*2.4+R(-.24,.24)
+   const width=w*(pine?.94-.82*t:high?.78-.46*t:1-.45*t)*R(.8,1.24)
+   const tip=mid.clone().lerp(top,t*.90)
+   const out=V(cos(a)*width,h*(pine?R(.008,.065):R(.079,.18)),sin(a)*width)
+   const joint=tip.clone().addScaledVector(out,.54)
+   joint.y-=R(.12,.32)*width
+   const end=tip.clone().add(out)
+   const thick=r*(.39-.21*t)
+   g.rod(tip,joint,thick,thick*.52,trunk,3)
+   g.rod(joint,end,thick*.56,.018,trunk,3)
+   let size=(pine?width*1.28+.28:w*R(.93,1.35)*(1-.21*t))
+   let c=crown.clone().multiplyScalar(.68+.56*t+R(-.15,.14)+.18*cos(a+.85))
+   shrub(b,end,size,size*(pine?.56:high?1.04:.89),c,a+R(.12,1.5),R(-.56,.48),pine?2:0)
+   const fork=joint.clone().add(V(cos(a+1.07)*size*.66,out.y*.91,sin(a+1.07)*size*.66))
+   if(detail||!pine&&k%2===0)g.rod(joint,fork,thick*.46,.012,trunk,3)
+   else fork.lerp(joint,.63)
+   shrub(b,fork,size*.96,size*(pine?.54:.88),c,a+R(1.71,2.68),R(-1.01,-.26),pine?2:0)
+   if(detail&&k%2===0)shrub(b,joint,size*.74,size*.71,c,a,-.16,pine?2:0)
+ }
+ seed=previous
+ for(let i=0;i<budget;i++)rand()
+}
+// Keep the toe of each seeding below grade, including on mild slopes.
+function verge(b,p,height,width,az,c,grade){
+ const dx=width*cos(az),dz=width*sin(az),u=V(dx,0,dz)
+ const left=p.clone().sub(u),right=p.clone().add(u)
+ if(grade){
+  left.y=grade(left.x,left.z)
+  right.y=grade(right.x,right.z)
+  if(abs(left.y-right.y)>height*1.4)return
+ }
+ left.y-=.18*height+.02;right.y-=.18*height+.02
+ const i=floor(rand()*4)*.25+.002
+ const tip=V(sin(az)*.08*height,1.23*height,cos(az)*.08*height)
+ b.quad(left,right,right.clone().add(tip),left.clone().add(tip),c.clone().multiplyScalar(.18),i,.752,i+.246,.998,c)
+}
+function understory(b,x,z,y,r){
+ const keep=seed
+ for(let i=0;i<(small?4:7);i++){
+   const a=rand()*TAU,k=R(.35,1.58)*r
+   const q=V(x+cos(a)*k,y,z+sin(a)*k)
+   q.y=Y(q.x,q.z)
+   if(abs(q.y-y)>.61)continue
+   const h=R(.25,.66)
+   verge(b,q,h,R(.27,.63),a,C(pick([0x7b813e,0x6b763b,0x556735,0x92863c])),Y)
+ }
+ seed=keep
 }
 function forest(){
- const foliage=leafMat(),wood=mat({vertexColors:true}),chunks=new Map;
+ const foliage=leafMat(),wood=trunkMaterial(),chunks=new Map;
  function batch(x,z){
  let key=floor(x/68)*100+floor(z/68);if(!chunks.has(key))chunks.set(key,{trunk:new Batch,leaves:new Batch,stones:new Batch,x:floor(x/68)*68+34,z:floor(z/68)*68+34});return chunks.get(key)
  }
@@ -55,24 +148,22 @@ function forest(){
   if(close&&Math.abs(x-110)<185&&Math.abs(z-.41*x+23)<10&&y>286.5&&y<289)continue;let base=V(x,y-1.5,z),top=V(x+R(-.075,.075)*h,y+h*.85,z+R(-.075,.075)*h),r=cl(h*R(.006,.015),.06,.53),w=h*R(.164,.29)+.67;
   if(!close){
    g.rod(base,top,r,.02,bark,3);
-   for(let j=0;j<3;j++)shrub(b,top.clone().add(V(w*R(-.42,.42),-h*.09,w*R(-.42,.42))),w*1.72,h*.49,color,PI*j/3+rand()*.4,j==2?1.07:.18);
+   const previous=seed,phase=rand()*TAU
+   for(let j=0;j<5;j++){
+    const a=phase+j*2.4,t=j/5,u=w*(.64-.45*t)
+    const p=top.clone().add(V(u*cos(a),h*(.31*t-.24),u*sin(a)))
+    shrub(b,p,w*(1.45-.34*t),h*.31,color.clone().multiplyScalar(.63+.69*t),a,R(-.6,.4))
+   }
+   seed=previous
+   for(let j=0;j<15;j++)rand()
    continue
   }
-  let mid=base.clone().lerp(top,.47).add(V(R(-.4,.4),0,R(-.4,.4)));
-  g.rod(base,mid,r*1.18,r*.78,bark,6);g.rod(mid,top,r*.82,r*.14,bark,5);
-  let phase=rand()*TAU;
-  for(let i=0;i<9;i++){
-   let u=i/9,a=phase+i*2.4,Rr=w*R(.63,1.1)*sqrt(1-u*.85),tip=mid.clone().lerp(top,.02+.88*u),out=V(cos(a)*Rr,h*R(.084,.165),sin(a)*Rr),joint=tip.clone().addScaledVector(out,.57);joint.y-=R(0,.065)*h;
-   g.rod(tip,joint,r*R(.28,.5),r*.19,bark,4);
-   let end=tip.add(out);g.rod(joint,end,r*.21,.028,bark,4);
-   let co=color.clone().multiplyScalar(.57+u*.53+R(-.07,.15)+.15*cos(a+.5)),sz=R(.66,1.12)*w;
-   shrub(b,end,sz,sz*.93,co,a+R(0,2.1),R(-.72,.71));shrub(b,end,sz*.96,sz*.93,co,a+1.63,R(-1.25,-.3));
-   if(i%2==0){let branch=joint.clone().add(V(cos(a+1.15)*sz*.66,h*.069,sin(a+1.15)*sz*.66));g.rod(joint,branch,r*.15,.018,bark,3);shrub(b,branch,sz*.81,sz*.87,co,a-.26,-.55)}
-  }
+  woodlandTree(g,b,base,top,r,w,h,color,bark,true,130)
  }
  for(let [x,z] of D.brush){
   let {leaves:b}=batch(x,z),y=Y(x,z),c=C(pick([0x74892e,0x426127,0x465926,0x7a7b2e,0x545b22,0xa68335])).multiplyScalar(R(.72,1.08)),r=R(.4,1.72);
-  for(let j=0;j<2;j++)shrub(b,V(x,y+.34*r,z),r*1.1,r*.82,c,j*1.57+rand(),R(-.5,.5))
+  for(let j=0;j<2;j++)shrub(b,V(x,y+.34*r,z),r*1.14,r*.94,c,j*1.57+rand(),R(-.5,.5))
+  understory(b,x,z,y,r)
  }
  const ico=new T.DodecahedronGeometry(1,0).attributes.position;
  function rock(x,z,s,t,u,y,col){
@@ -93,13 +184,30 @@ function forest(){
   let {trunk:g,leaves:b}=batch(x,z),y=Y(x,z),sz=h*R(.18,.31),p=V(x,y-1,z),top=V(x+R(-.11,.11)*h,y+h*.9,z+R(-.11,.11)*h),mid=p.clone().lerp(top,.5),c=C(pick([0x334929,0x475928,0x5e7134,0x808536,0x688236,0x555e22,0x364929,0x8e8130,0x6b7929,0x9b6d23])).multiplyScalar(R(.83,1.46)),wood=C(0x564d40).multiplyScalar(R(.69,1.22));
   let pine=rand()<.16,az=rand()*TAU;
   g.rod(p,top,h*.011,.023,wood,4);
-  if(pine){c=C(pick([0x304a31,0x365038,0x324e2e]));for(let u=0;u<6;u++){let a=az+u*2.39,k=.6+.4*(1-u/6),q=top.clone().add(V(.15*cos(a),-u*h*.095,.15*sin(a)));shrub(b,q,sz*(.32+.19*u),h*.2,c.clone().multiplyScalar(k),a,R(-.6,.6))}}
+  if(pine){
+   c=C(pick([0x304a31,0x365038,0x324e2e]))
+   const keep=seed
+   for(let u=0;u<6;u++){
+    const a=az+u*2.39,k=1-.083*u,q=p.clone().lerp(top,1-u*.10)
+    const width=sz*(.36+.175*u),tone=c.clone().multiplyScalar(k)
+    shrub(b,q,width,h*.135,tone,a,R(-.15,.16),2)
+    shrub(b,q,width*.93,h*.143,tone,a+1.57,R(-.13,.15),2)
+   }
+   seed=keep
+   for(let i=0;i<18;i++)rand()
+  }
   else {
    for(let u=0;u<5;u++){
-    let a=az+u*2.4,k=R(.41,.85)*sz;
+    let a=az+u*2.4,k=R(.41,.85)*sz*(1-.14*u);
     let q=mid.clone().lerp(top,.22+.18*u).add(V(k*sin(a),0,k*cos(a)));
     if(u<3)g.rod(mid,q,.055,.011,wood,3)
-    shrub(b,q,sz*1.06,sz*1.17,c.clone().multiplyScalar(.55+u*.135),a+R(-.49,.49),R(-.86,.84))
+    const tone=c.clone().multiplyScalar(.55+u*.135)
+    shrub(b,q,sz*1.07,sz*.94,tone,a+R(-.49,.49),R(-.37,.39))
+    if(u>1){
+     const keep=seed
+     shrub(b,q,sz*.95,sz*.89,tone,a+1.57,-.26)
+     seed=keep
+    }
    }
   }
  }
@@ -113,7 +221,7 @@ function forest(){
   rock(x,z,r*1.33,r,r*.76,y+R(-.21,.12),C(pick([0x625c4f,0x877767,0x928777,0x554e43])).multiplyScalar(R(.76,1.2)))
  }
  for(let [x,z,y] of D.reeds){
-  let b=batch(x,z).leaves;shrub(b,V(x,y+.52,z),R(.48,1.49),R(.69,1.43),C(pick([0xb6a754,0x948334,0x68642b])),rand()*PI,.21)
+  let b=batch(x,z).leaves;shrub(b,V(x,y+.52,z),R(.48,1.49),R(.69,1.43),C(pick([0xb6a754,0x948334,0x68642b])),rand()*PI,.08,3)
  }
  for(let [x,z] of D.bank){
   if(rand()>.58)continue;

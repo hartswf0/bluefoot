@@ -47,8 +47,8 @@ function makeSeat(){
   // Preserve a steady horizon while the arms recover. A small fore-aft
   // transfer is coupled to the torso's push rather than a free-running bob.
   const pitch=jacket.rotation.x
-  eye.copy(root.position).addScaledVector(Y,1.135-.021*pitch).addScaledVector(forward,-.62+.08*pitch)
-  target.copy(eye).addScaledVector(forward,6).addScaledVector(Y,-1.35)
+  eye.copy(root.position).addScaledVector(Y,1.135-.021*pitch).addScaledVector(forward,-.626+.08*pitch)
+  target.copy(eye).addScaledVector(forward,6).addScaledVector(Y,-1.74)
   return {eye,target}
  }
  return seat

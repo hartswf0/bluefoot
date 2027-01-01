@@ -40,7 +40,13 @@ function buildWorks(k,bridge){
   const high=kind!=='pave',tr=kind==='truss',w=high?(tr?1.91:1.69):1.72,thick=high?.24:.155,wood=k==='B'||k==='C'
   for(let s=start;s<end;s++){
    let col=high?(wood?C(0xdba776):C(0xdcc7a3)):asphalt
-   top.quad(f(s,-w),f(s+1,-w),f(s+1,w),f(s,w),col,s/4,0,(s+1)/4,1)
+   if(bridge&&high&&wood){
+    for(let i=0;i<6;i++){
+     const a=s+i/6,b=s+(i+1)/6
+     const tone=.965+.086*sin(47*a)+.04*sin(81*a)
+     top.quad(f(a,-w),f(b,-w),f(b,w),f(a,w),col.clone().multiplyScalar(tone),a/4,0,b/4,1)
+    }
+   }else top.quad(f(s,-w),f(s+1,-w),f(s+1,w),f(s,w),col,s/4,0,(s+1)/4,1)
    for(let sign of [-1,1]){
     let x=w*sign
     beam.quad(f(s,x),f(s+1,x),f(s+1,x,-thick),f(s,x,-thick),high?sand:dark)
@@ -64,6 +70,15 @@ function buildWorks(k,bridge){
      let t=min(s+1.5,end)
      bar(beam,f(s,o,-.25),f(s,o,1.24),.075,.075,iron)
      bar(beam,f(s,o,1.21),f(t,o,1.21),.104,.083,wood?rust:iron)
+     if(bridge){
+      const steel=C(0x63615b)
+      // Shoe and stirrup on the inside face of each railing post.
+      bar(beam,f(s-.099,o,.043),f(s+.099,o,.043),.174,.058,steel)
+      bar(beam,f(s-.088,o,1.164),f(s+.088,o,1.164),.118,.032,dark)
+      for(let y of [.194,1.106])beam.rod(f(s,o,y),f(s,o-sign*.057,y),.021,.021,steel,6,true)
+      bar(beam,f(s,o-sign*.055,1.22),f(t,o-sign*.055,1.22),.009,.022,sand)
+      if(tr&&s%6===start%6)bar(beam,f(s,o-sign*.039,.89),f(s,o-sign*.039,1.039),.054,.016,ivory)
+     }
      bar(beam,f(s,o,.09),f(t,o,.09),.105,.13,iron)
      for(let j=1;j<=6;j++)beam.rod(f(s,o,.14+.14*j),f(t,o,.14+.14*j),.012,.012,concrete,4)
      for(let y of [-.53,-.235])bar(beam,f(s,o*.75,y),f(t,o*.75,y),.28,.055,dark)
@@ -80,6 +95,14 @@ function buildWorks(k,bridge){
       for(let y of [-.16,4.17]){
        bar(beam,f(s-.19,x,y),f(s+.19,x,y),.255,.37,iron)
        for(let v of [-.1,.1])beam.rod(f(s+v,x-.16*sign,y),f(s+v,x+.16*sign,y),.038,.038,dark,6,true)
+      }
+      if(bridge){
+       let z=x-sign*.128
+       // Folded edge of upper chord, darker collar and paired bolt heads.
+       bar(beam,f(s,z,4.125),f(t,z,4.125),.051,.032,rust)
+       bar(beam,f(s-.145,z,4.18),f(s+.145,z,4.18),.022,.296,C(0x763823))
+       for(let r of [-.089,.089])for(let y of [4.106,4.261])
+        beam.rod(f(s+r,z,y),f(s+r,z-sign*.026,y),.027,.027,concrete,6,true)
       }
       if(sign===1){
        bar(beam,f(s,-2,4.22),f(s,2,4.22),.17,.165,iron)

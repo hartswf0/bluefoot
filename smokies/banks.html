@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102321">
+<title>Between the Banks · Blue Foot</title>
+<meta property="og:image" content="https://hartswf0.github.io/bluefoot/smokies/banks.jpg">
+<meta name="description" content="Follow 14.84 miles of proposed greenway in Blount County. Take over the ride where the film stops, or run the flood again.">
+<style>
+@font-face{font-family:Fraunces;src:url(ride/production/fonts/fraunces/Fraunces_400Regular.ttf)}
+@font-face{font-family:DM;src:url(ride/production/fonts/dm-mono/DMMono_400Regular.ttf)}
+*{box-sizing:border-box}html{background:#081b19;color-scheme:dark}body{margin:0;color:#fff7e4;font:16px/1.5 system-ui,sans-serif;background:radial-gradient(ellipse at 74% 30%,#24413c,#0a1d1c 86%);min-height:100svh}
+main{max-width:1320px;margin:auto;padding:0 26px 32px}
+header,.hand,nav,.control,.facts,.ends{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:58px}a{color:inherit;text-underline-offset:4px}header a,nav a,.go{text-decoration:none}
+.micro,summary,nav a,.time,.ends,button,select{font:14px/1.4 DM,monospace;letter-spacing:.02em}
+.micro,.ends{color:#f0c480;text-transform:uppercase;font-size:13px;letter-spacing:.055em}
+h1,h2{font:normal 28px/1.15 Fraunces,Georgia,serif;margin:0}header h1{font-size:23px}
+button,select,.go{display:inline-flex;align-items:center;justify-content:center;color:inherit;cursor:pointer;border:1px solid #fffbda40;border-radius:30px;background:#132724;padding:10px 15px;min-height:44px}
+.screen{position:relative}
+#cover{position:absolute;inset:0;border-radius:6px;border:0;width:100%;display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding-left:6%;background:linear-gradient(90deg,rgba(3,18,17,.89),rgba(5,22,21,.48) 35%,transparent 58%)}
+#cover[hidden]{display:none}
+#cover strong{font:normal min(6.9vw,90px,11.5svh)/.98 Fraunces,Georgia,serif;letter-spacing:-.03em}
+#cover span{margin-top:2.3%;background:#ffcf81;color:#132724;border-radius:3em;padding:.7em 1.2em;display:flex;align-items:center;gap:9px;font-size:clamp(12px,1.3vw,18px)}
+#cover:hover span{background:#fff4dc}
+#cover span:before{content:"";display:inline-block;border-left:.75em solid;border-top:.48em solid transparent;border-bottom:.48em solid transparent}
+video{display:block;aspect-ratio:2;width:100%;max-height:68svh;background:#041011;object-fit:contain;border-radius:7px}
+nav{gap:7px;justify-content:center;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid #f9ffff22}
+nav a{min-height:42px;padding:11px 14px;border-radius:8px;color:#dbdfd1;font-size:14px}nav a[aria-current]{background:#e8ede419;color:#ffd591}
+a:hover,summary:hover{color:white}button:hover{border-color:#fff}
+.time{margin-right:8px;color:#eca960}
+.hand{padding:24px 0 16px;align-items:flex-end}
+h2{font-size:clamp(27px,3.2vw,40px);margin-top:6px}
+.go{font-weight:650;color:#0c201e;background:#ffcf81;min-width:176px;padding:12px 22px}
+.go:hover{color:inherit;background:#274741}
+#sample{margin:10px 0 0;color:#c8d8cd;max-width:60ch}
+.control{gap:8px;flex-wrap:wrap}
+.facts{border-top:1px solid #fffaee22;padding-top:16px;margin-top:16px;align-items:flex-start;flex-wrap:wrap;color:#c1d0c6;font-size:14px}
+.facts details{max-width:780px;flex:1 1 300px}
+summary{color:#eddbbd;min-height:44px;cursor:pointer}
+.facts a{display:inline-block;padding-bottom:14px}
+@media(max-width:840px){main{padding-inline:16px}nav{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}nav a{display:block;padding:8px 5px;text-align:center;font-size:13px}.time{display:block;font-size:12px;margin:0 auto 3px}.hand{flex-direction:column;align-items:stretch;gap:14px;padding-top:17px}.control{display:grid;grid-template-columns:auto 1fr}header h1{font-size:19px}header{height:54px}#sample{font-size:15px}.screen{margin-inline:-16px}#cover,video{border-radius:0}#cover strong{font-size:8.3vw}#cover span{margin-top:4%}}
+@media(max-width:460px){header h1{display:none}.go{min-width:0;padding-inline:13px}select{font-size:13px;padding:7px 9px}.micro{font-size:12px}}
+@media(orientation:landscape) and (max-height:540px){main{padding-inline:0}header{display:none}.screen{margin:0}video{margin:0;width:100%;max-height:100svh;min-height:calc(100svh - 50px)}nav,.hand,.facts{padding-inline:15px}.hand{flex-direction:row;align-items:center}.hand h2{font-size:20px}#sample{display:none}nav{display:flex;padding-block:6px}nav a{font-size:12px}.time{display:none}}
+</style>
+<script defer src="ride/cuts.js"></script><script defer src="ride/cinema.js"></script>
+</head>
+<body><main>
+<header><a class="micro" href="./">‹ Blue Foot &nbsp; / &nbsp; Smokies</a><h1>Between the Banks</h1><span class="micro" id="quality">02:27</span></header>
+<div class="screen"><video id="picture" controls playsinline preload="metadata" poster="banks.jpg" aria-label="Between the Banks, animated greenway concept film" aria-describedby="story"></video><button id="cover" hidden aria-label="Play Between the Banks"><strong>Between<br>the Banks</strong><span>Play film</span></button></div>
+<noscript><a href="banks.mp4">Play the film</a></noscript>
+<nav aria-label="Chapters">
+<a href="?t=0"><span class="time">0:00</span>Maryville</a><a href="?t=32"><span class="time">0:32</span>Footprint</a><a href="?t=50"><span class="time">0:50</span>Walland</a><a href="?t=70"><span class="time">1:10</span>Wheelchair</a><a href="?t=107"><span class="time">1:47</span>Flood</a><a href="?t=135"><span class="time">2:15</span>Replay</a>
+</nav>
+<section class="hand">
+<div><div id="read" class="micro">14.84 miles &nbsp; / &nbsp; Proposed greenway</div><h2 id="where">Maryville to Townsend</h2><p id="sample">Play the film or take over at the current location.</p></div>
+<div class="control"><select aria-label="How to explore" id="mode"></select><a class="go" href="ride.html" id="join">Take over →</a></div>
+</section>
+<div class="facts"><details id="story"><summary>What the film shows</summary>
+<p>The camera follows the proposal from Maryville to Townsend. The flights use USGS and Mapzen elevations, USDA aerial photography and 1.65× vertical exaggeration. The white line shows ground covered and amber shows what lies ahead. The line stays visible through hills. Station labels use grid metres.</p>
+<p>The route crosses a mapped footprint at 9+670. A steep section at 18+058 still needs review. At Little River, the 385 m C.2 concept has a peak grade of 4.09% on the modeled chair line. The result applies only to this segment. Parcel checks use mapped assessment lines. Public access and construction feasibility remain unresolved.</p>
+<p>After evacuation, the model runs a hypothetical crest 3 m above the reference base flood. Both approaches have a 50% assumed reduction in modeled scour. A jam at the east support causes the bridge end to settle. The second run lets the log pass. In both cases about 285 m are under water at the peak.</p>
+<p>Flight, ride and flood clocks differ. Taking over transfers your station or flood time. The live scene rebuilds traffic and resets the camera. Geometry, planting, structures, people and sound are illustrative. The loss rule is uncalibrated.</p></details>
+<a href="banks.mp4">Smaller MP4</a><a href="./#files">Field files</a></div>
+</main></body></html>
